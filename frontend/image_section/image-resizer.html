@@ -16,6 +16,64 @@
   <script src="../js/tool-registry.js"></script>
   <script src="../tool-bridge.js"></script>
   <script src="../js/app-shell.js" defer></script>
+  <style>
+/* ===== Image Resizer — two-pane tool layout (uses PDFnest theme variables) ===== */
+body[data-page="image-resizer"] .rz-app [hidden]{display:none!important}
+body[data-page="image-resizer"] .rz-app{display:grid;grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:18px;align-items:start}
+body[data-page="image-resizer"] .rz-panel{background:var(--dash-panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+body[data-page="image-resizer"] .rz-tools{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+body[data-page="image-resizer"] .rz-count{flex:1;font-size:.76rem;font-weight:700;color:var(--muted);line-height:1.35}
+body[data-page="image-resizer"] .rz-iconbtn{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--accent-line);background:var(--dash-panel-2);color:var(--accent-text);font-size:1.15rem;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .2s ease;flex:none}
+body[data-page="image-resizer"] .rz-iconbtn:hover{background:var(--accent-soft);border-color:var(--p-400);transform:translateY(-1px)}
+body[data-page="image-resizer"] .rz-body{padding:18px}
+body[data-page="image-resizer"] .rz-h{margin:0 0 14px;font-size:1.05rem;font-weight:800;color:var(--ink)}
+body[data-page="image-resizer"] .rz-h.sp{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+body[data-page="image-resizer"] .rz-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:18px;background:var(--dash-panel-2);border:1px solid var(--line);border-radius:14px}
+body[data-page="image-resizer"] .rz-tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;font-weight:800;padding:10px 4px;border-radius:10px;cursor:pointer;transition:all .2s ease}
+body[data-page="image-resizer"] .rz-tab:hover{color:var(--ink)}
+body[data-page="image-resizer"] .rz-tab[aria-selected="true"]{background:var(--brand-grad-strong);color:#fff;box-shadow:0 8px 18px -10px var(--p-700)}
+body[data-page="image-resizer"] .rz-f{margin-bottom:14px}
+body[data-page="image-resizer"] .rz-f>label{display:block;margin-bottom:6px;font-size:.78rem;font-weight:800;color:var(--muted)}
+body[data-page="image-resizer"] .rz-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body[data-page="image-resizer"] .rz-combo{display:grid;grid-template-columns:1fr 96px;gap:8px}
+body[data-page="image-resizer"] .rz-help{margin-top:6px;font-size:.72rem;font-weight:600;color:var(--muted);line-height:1.45}
+body[data-page="image-resizer"] .rz-help.warn{color:var(--warn-text)}
+body[data-page="image-resizer"] .rz-check{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:700;color:var(--ink);cursor:pointer}
+body[data-page="image-resizer"] .rz-check input{width:17px;height:17px;accent-color:var(--p-600)}
+body[data-page="image-resizer"] .rz-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+body[data-page="image-resizer"] .rz-link{border:0;background:none;color:var(--accent-text);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;padding:0}
+body[data-page="image-resizer"] .rz-link:hover{text-decoration:underline}
+body[data-page="image-resizer"] .rz-range{width:100%;accent-color:var(--p-600)}
+body[data-page="image-resizer"] .rz-pctbox{display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center}
+body[data-page="image-resizer"] .rz-color{width:100%;height:44px;padding:4px;border-radius:11px;border:1.5px solid var(--line);background:var(--dash-panel);cursor:pointer}
+body[data-page="image-resizer"] .rz-info{padding:10px 12px;margin-bottom:14px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-text);font-size:.78rem;font-weight:700;line-height:1.45}
+body[data-page="image-resizer"] .rz-export{position:sticky;bottom:0;display:grid;gap:8px;padding:14px 18px;background:var(--dash-panel);border-top:1px solid var(--line);border-radius:0 0 var(--radius-lg) var(--radius-lg);z-index:2}
+body[data-page="image-resizer"] .rz-export .btn{width:100%;justify-content:center}
+body[data-page="image-resizer"] .rz-send .send-to-wrap,body[data-page="image-resizer"] .rz-send .send-to-btn{width:100%;justify-content:center}
+/* right side */
+body[data-page="image-resizer"] .rz-stage{background:var(--dash-panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:18px;min-height:460px}
+body[data-page="image-resizer"] .rz-stage.dragover{border-color:var(--p-400);box-shadow:0 0 0 4px rgba(139,92,246,.15)}
+body[data-page="image-resizer"] .rz-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+body[data-page="image-resizer"] .rz-card{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--dash-panel-2)}
+body[data-page="image-resizer"] .rz-thumb{height:210px;display:grid;place-items:center;padding:10px;background:repeating-conic-gradient(var(--checker-a) 0% 25%,var(--checker-b) 0% 50%) 50%/16px 16px}
+body[data-page="image-resizer"] .rz-thumb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+body[data-page="image-resizer"] .rz-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(15,12,20,.7);color:#fff;font-size:.8rem;cursor:pointer;z-index:1}
+body[data-page="image-resizer"] .rz-x:hover{background:var(--danger-text)}
+body[data-page="image-resizer"] .rz-meta{padding:12px 14px}
+body[data-page="image-resizer"] .rz-name{font-size:.9rem;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-page="image-resizer"] .rz-dims{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+body[data-page="image-resizer"] .rz-chip{padding:4px 9px;border-radius:8px;background:var(--dash-panel);border:1px solid var(--line);font-size:.74rem;font-weight:800;color:var(--muted)}
+body[data-page="image-resizer"] .rz-chip.rz-new{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text)}
+body[data-page="image-resizer"] .rz-arrow{color:var(--muted);font-weight:800}
+body[data-page="image-resizer"] .rz-sub{margin-top:8px;font-size:.74rem;font-weight:700;color:var(--muted)}
+body[data-page="image-resizer"] .rz-res{color:var(--ok-text)}
+body[data-page="image-resizer"] .rz-note{margin-top:4px;font-size:.72rem;font-weight:700;color:var(--accent-text)}
+body[data-page="image-resizer"] .rz-note.warn{color:var(--warn-text)}
+@media (max-width:980px){
+  body[data-page="image-resizer"] .rz-app{grid-template-columns:1fr}
+  body[data-page="image-resizer"] .rz-stage{order:-1;min-height:260px}
+}
+  </style>
 </head>
 
 <body class="has-custom-cursor" data-page="image-resizer">
@@ -83,106 +141,145 @@
         <div class="page-heading">
           <span class="workspace-kicker">IMAGE TOOL</span>
           <h1>Resize <span class="grad">images</span></h1>
-          <p>Enter dimensions in px, cm, mm, inches, or points. Auto DPI keeps quality intact.</p>
+          <p>Resize by size, percentage, social-media preset or passport photo — then pick format and file size.</p>
         </div>
 
-<section class="card">
-      <div class="field">
-        <label>Your image</label>
-        <div class="dropzone" id="dropzone" tabindex="0" role="button">
-          <div class="dz-icon">📐</div>
-          <div class="dz-title">Drag &amp; drop an image here</div>
-          <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP</div>
-        </div>
-        <input type="file" id="fileInput" accept="image/*" hidden />
+<div class="rz-app">
+  <aside class="rz-panel" id="rzPanel">
+    <div class="rz-tools">
+      <button class="rz-iconbtn" id="addBtn" type="button" title="Add images" aria-label="Add images">＋</button>
+      <div class="rz-count" id="rzCount">No images yet · JPG, PNG, WEBP</div>
+      <button class="rz-iconbtn" id="clearBtn" type="button" title="Remove all" aria-label="Remove all">🗑</button>
+    </div>
+
+    <div class="rz-body">
+      <h2 class="rz-h">Resize settings</h2>
+      <div class="rz-tabs" role="tablist">
+        <button class="rz-tab" type="button" role="tab" data-mode="size" aria-selected="true">By size</button>
+        <button class="rz-tab" type="button" role="tab" data-mode="percent" aria-selected="false">Percentage</button>
+        <button class="rz-tab" type="button" role="tab" data-mode="social" aria-selected="false">Social</button>
+        <button class="rz-tab" type="button" role="tab" data-mode="passport" aria-selected="false">Passport</button>
       </div>
 
-      <div class="file-list" id="fileList"></div>
-
-      <div class="options" id="optionsBlock" hidden>
-
-        <div class="field">
+      <!-- BY SIZE -->
+      <div data-pane="size">
+        <div class="rz-2">
+          <div class="rz-f"><label for="width">Width</label><input type="number" id="width" class="rz-input" min="1" step="any" placeholder="Original" /></div>
+          <div class="rz-f"><label for="height">Height</label><input type="number" id="height" class="rz-input" min="1" step="any" placeholder="Original" /></div>
+        </div>
+        <div class="rz-f">
           <label for="unit">Unit</label>
-          <div class="rz-select-wrap">
-            <select id="unit" class="rz-select">
-              <option value="px">Pixels (px)</option>
-              <option value="cm">Centimeters (cm)</option>
-              <option value="mm">Millimeters (mm)</option>
-              <option value="in">Inches (in)</option>
-              <option value="pt">Points (pt)</option>
-            </select>
-          </div>
+          <div class="rz-select-wrap"><select id="unit" class="rz-select">
+            <option value="px">Pixels (px)</option><option value="cm">Centimeters (cm)</option>
+            <option value="mm">Millimeters (mm)</option><option value="in">Inches (in)</option>
+          </select></div>
         </div>
-
-        <div class="field" id="dpiField" hidden>
-          <label for="dpi">DPI (print quality)</label>
-          <div class="rz-select-wrap">
-            <select id="dpi" class="rz-select">
-              <option value="auto" selected>✨ Auto (smart) — recommended</option>
-              <option value="72">72 — Web</option>
-              <option value="96">96 — Screen</option>
-              <option value="150">150 — Draft print</option>
-              <option value="300">300 — Print</option>
-              <option value="600">600 — High print</option>
-            </select>
-          </div>
-          <div class="auto-dpi-badge" id="autoDpiBadge" hidden>
-            <span>✨</span>
-            <span>Auto picked <strong id="autoDpiValue">—</strong> DPI to preserve original quality</span>
-          </div>
-          <div class="dpi-help">
-            <span class="icon">💡</span>
-            <div>
-              <strong>Not sure?</strong> Leave it on <strong>Auto</strong>.
-              It calculates the perfect DPI so your image keeps its original
-              pixel detail — no upscaling, no blur, no guessing.
-            </div>
-          </div>
+        <div class="rz-f" id="dpiRow" hidden>
+          <label for="dpi">DPI (used for cm / mm / in)</label>
+          <div class="rz-select-wrap"><select id="dpi" class="rz-select">
+            <option value="72">72 — Web</option><option value="96">96 — Screen</option>
+            <option value="150">150 — Draft print</option><option value="300" selected>300 — Print</option><option value="600">600 — High print</option>
+          </select></div>
         </div>
-
-        <div class="field">
-          <label>Dimensions</label>
-          <div class="dim-row linked" id="dimRow">
-            <div>
-              <label for="width"
-                style="font-size:.68rem; color:var(--muted); text-transform:none; letter-spacing:0;">Width</label>
-              <input type="number" id="width" class="rz-input" min="1" step="any" />
-            </div>
-
-            <button type="button" class="lock-btn locked" id="lockBtn" title="Aspect ratio is locked — click to unlock">
-              🔒
-            </button>
-
-            <div>
-              <label for="height"
-                style="font-size:.68rem; color:var(--muted); text-transform:none; letter-spacing:0;">Height</label>
-              <input type="number" id="height" class="rz-input" min="1" step="any" />
-            </div>
-          </div>
-          <div class="dim-hint" id="dimHint">
-            🔗 Width and height are linked — changing one updates the other.
-          </div>
-          <div class="quality-warning" id="qualityWarning" hidden>
-            <span class="icon">⚠️</span>
-            <span id="qualityWarningText"></span>
-          </div>
+        <div class="rz-row">
+          <label class="rz-check"><input type="checkbox" id="lock" checked /> Lock aspect ratio</label>
+          <button class="rz-link" id="resetDims" type="button">Reset to original</button>
         </div>
-
-        <div class="field">
-          <label>Live preview</label>
-          <div class="rz-preview">
-            <img id="previewImg" alt="Preview" />
-            <div class="rz-preview-info" id="previewInfo"></div>
-          </div>
-        </div>
-
+        <div class="rz-help" style="margin-top:-6px">Leave width or height empty to keep it original (or auto from the other one).</div>
       </div>
 
-      <div class="actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-        <button class="btn btn-ghost" id="previewBtn" disabled hidden>Preview </button>
-        <button class="btn btn-primary" id="resizeBtn" disabled>📐 Resize &amp; preview</button>
+      <!-- PERCENTAGE -->
+      <div data-pane="percent" hidden>
+        <div class="rz-f">
+          <label for="pctRange">Size</label>
+          <div class="rz-pctbox">
+            <input type="range" id="pctRange" class="rz-range" min="5" max="300" step="1" value="100" />
+            <input type="number" id="pct" class="rz-input" min="1" max="1000" step="1" value="100" />
+          </div>
+          <div class="rz-help" id="pctHelp">Make my image 100% of original size</div>
+        </div>
       </div>
-    </section>
+
+      <!-- SOCIAL -->
+      <div data-pane="social" hidden>
+        <div class="rz-f"><label for="platform">Social media platform</label>
+          <div class="rz-select-wrap"><select id="platform" class="rz-select"></select></div></div>
+        <div class="rz-f"><label for="preset">Preset type</label>
+          <div class="rz-select-wrap"><select id="preset" class="rz-select"></select></div></div>
+        <div class="rz-2">
+          <div class="rz-f"><label for="sw">Width (px)</label><input type="number" id="sw" class="rz-input" min="1" /></div>
+          <div class="rz-f"><label for="sh">Height (px)</label><input type="number" id="sh" class="rz-input" min="1" /></div>
+        </div>
+      </div>
+
+      <!-- PASSPORT -->
+      <div data-pane="passport" hidden>
+        <div class="rz-f"><label for="ppreset">Photo size</label>
+          <div class="rz-select-wrap"><select id="ppreset" class="rz-select"></select></div></div>
+        <div class="rz-2">
+          <div class="rz-f"><label for="pmw">Width (mm)</label><input type="number" id="pmw" class="rz-input" min="5" step="any" /></div>
+          <div class="rz-f"><label for="pmh">Height (mm)</label><input type="number" id="pmh" class="rz-input" min="5" step="any" /></div>
+        </div>
+        <div class="rz-f"><label for="pdpi">Quality (DPI)</label>
+          <div class="rz-select-wrap"><select id="pdpi" class="rz-select">
+            <option value="200">200 — Online form upload</option><option value="300" selected>300 — Print</option><option value="600">600 — High print</option>
+          </select></div></div>
+        <div class="rz-f"><label for="sheet">Print sheet</label>
+          <div class="rz-select-wrap"><select id="sheet" class="rz-select">
+            <option value="none">Single photo only</option>
+            <option value="4x6">4 × 6 in sheet — many copies</option>
+            <option value="a4">A4 sheet — many copies</option>
+          </select></div></div>
+        <div class="rz-info" id="pInfo">—</div>
+        <div class="rz-help" style="margin-top:-6px">Sizes can differ by country / form — check your form's rule and edit mm if needed.</div>
+      </div>
+
+      <!-- FIT (social + passport) -->
+      <div id="fitBox" hidden style="margin-top:14px">
+        <div class="rz-f"><label for="fit">If the shape is different from the photo</label>
+          <div class="rz-select-wrap"><select id="fit" class="rz-select">
+            <option value="cover">Crop to fill (centered)</option>
+            <option value="contain">Fit inside + background colour</option>
+            <option value="stretch">Stretch to exact size</option>
+          </select></div></div>
+        <div class="rz-f" id="bgRow" hidden><label for="bg">Background colour</label><input type="color" id="bg" class="rz-color" value="#ffffff" /></div>
+      </div>
+
+      <h2 class="rz-h sp">Export settings</h2>
+      <div class="rz-f">
+        <label for="tsize">Target file size <span style="font-weight:600">(optional — empty = original)</span></label>
+        <div class="rz-combo">
+          <input type="number" id="tsize" class="rz-input" min="1" step="any" placeholder="e.g. 50" />
+          <div class="rz-select-wrap"><select id="tunit" class="rz-select"><option>KB</option><option>MB</option></select></div>
+        </div>
+        <div class="rz-help" id="tHint">Max output size. Works for JPG / WEBP.</div>
+      </div>
+      <div class="rz-f">
+        <label for="format">Save image as</label>
+        <div class="rz-select-wrap"><select id="format" class="rz-select">
+          <option value="original">Original</option><option value="jpg">JPG</option>
+          <option value="png">PNG</option><option value="webp">WEBP</option>
+        </select></div>
+      </div>
+    </div>
+
+    <div class="rz-export">
+      <button class="btn btn-primary" id="exportBtn" type="button" disabled>Export →</button>
+      <div class="rz-send" id="rzSend"></div>
+    </div>
+  </aside>
+
+  <section class="rz-stage" id="rzStage">
+    <div class="dropzone" id="rzDrop" tabindex="0" role="button">
+      <div class="dz-icon">📐</div>
+      <div class="dz-title">Drag &amp; drop images here</div>
+      <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP</div>
+    </div>
+    <div class="rz-files" id="rzFiles" hidden></div>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden />
+  </section>
+</div>
+
   </main>
 
       <footer class="site-footer">100% client-side resizing · Files never leave your device.</footer>
@@ -191,644 +288,436 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="cmp-modal" id="cmpModal">
-    <div class="cmp-content">
-      <div class="cmp-header">
-        <h3 id="cmpTitle">Preview &amp; comparison</h3>
-        <button class="cmp-close" id="cmpClose" aria-label="Close">✕</button>
-      </div>
-
-      <div class="cmp-summary">
-        <div class="cmp-size-block">
-          <div class="label">Original</div>
-          <div class="value" id="cmpOrigDim">— px</div>
-          <div class="sub" id="cmpOrigSub"></div>
-        </div>
-        <div class="cmp-arrow">
-          <span>→</span>
-          <span class="delta-badge info" id="cmpDelta">—</span>
-        </div>
-        <div class="cmp-size-block">
-          <div class="label">Resized</div>
-          <div class="value" id="cmpNewDim">— px</div>
-          <div class="sub" id="cmpNewSub"></div>
-        </div>
-      </div>
-
-      <div class="cmp-body">
-        <div class="cmp-pane">
-          <div class="cmp-pane-label">Original</div>
-          <div class="cmp-pane-img-wrap">
-            <img id="cmpOrigImg" alt="Original" />
-          </div>
-          <div class="cmp-detail-list">
-            <div class="cmp-detail-row"><span class="key">Dimensions</span><span class="val"
-                id="cmpOrigDetails1">—</span></div>
-            <div class="cmp-detail-row"><span class="key">File size</span><span class="val"
-                id="cmpOrigDetails2">—</span></div>
-            <div class="cmp-detail-row"><span class="key">Aspect ratio</span><span class="val"
-                id="cmpOrigDetails3">—</span></div>
-          </div>
-        </div>
-
-        <div class="cmp-pane">
-          <div class="cmp-pane-label">Resized</div>
-          <div class="cmp-pane-img-wrap">
-            <img id="cmpNewImg" alt="Resized" />
-          </div>
-          <div class="cmp-detail-list">
-            <div class="cmp-detail-row"><span class="key">Dimensions</span><span class="val"
-                id="cmpNewDetails1">—</span></div>
-            <div class="cmp-detail-row"><span class="key">Physical size</span><span class="val"
-                id="cmpNewDetails2">—</span></div>
-            <div class="cmp-detail-row"><span class="key">Est. file size</span><span class="val"
-                id="cmpNewDetails3">—</span></div>
-          </div>
-          <div style="display:flex; justify-content:center;">
-            <span class="quality-badge good" id="cmpQuality">Quality: —</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmp-footer">
-        <button class="btn btn-ghost" id="cmpCancel">Close</button>
-        <button class="btn btn-primary" id="cmpDownload">⬇ Download resized</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    (function () {
-      'use strict';
-      const $ = (s, c = document) => c.querySelector(s);
-
-      let toastTimer = null;
-      function toast(m) {
-        const el = $('#toast');
-        el.textContent = m;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      const state = {
-        file: null,
-        img: null,
-        ratio: 1,
-        locked: true,
-        originalUrl: '',
-        pendingBlob: null,
-        pendingName: ''
-      };
-
-      const UNIT_TO_INCH = {
-        px: null,
-        cm: 0.393701,
-        mm: 0.0393701,
-        in: 1,
-        pt: 0.0138889
-      };
-
-      function calculateAutoDPI() {
-        if (!state.img) return 300;
-        const unit = $('#unit').value;
-        if (unit === 'px') return 96;
-        const wUnit = parseFloat($('#width').value);
-        if (!(wUnit > 0)) return 300;
-        const wInches = wUnit * UNIT_TO_INCH[unit];
-        if (!(wInches > 0)) return 300;
-        const rawDpi = state.img.naturalWidth / wInches;
-        return Math.max(36, Math.min(1200, Math.round(rawDpi)));
-      }
-
-      function getEffectiveDPI() {
-        const sel = $('#dpi').value;
-        if (sel === 'auto') return calculateAutoDPI();
-        return parseFloat(sel) || 96;
-      }
-
-      function unitToPx(value) {
-        const unit = $('#unit').value;
-        if (unit === 'px') return value;
-        const dpi = getEffectiveDPI();
-        const inches = value * UNIT_TO_INCH[unit];
-        return inches * dpi;
-      }
-
-      function pxToUnit(px) {
-        const unit = $('#unit').value;
-        if (unit === 'px') return px;
-        const dpi = getEffectiveDPI();
-        const inches = px / dpi;
-        return inches / UNIT_TO_INCH[unit];
-      }
-
-      async function addFile(list) {
-        const f = Array.from(list).find(f => f.type.startsWith('image/'));
-        if (!f) { toast('Please choose an image'); return; }
-
-        const url = await new Promise(r => {
-          const fr = new FileReader();
-          fr.onload = e => r(e.target.result);
-          fr.readAsDataURL(f);
-        });
-        const img = await new Promise(r => {
-          const i = new Image();
-          i.onload = () => r(i);
-          i.src = url;
-        });
-
-        state.file = f;
-        state.img = img;
-        state.ratio = img.naturalWidth / img.naturalHeight;
-        state.originalUrl = url;
-
-        renderFile();
-      }
-
-      function renderFile() {
-        const list = $('#fileList');
-        list.innerHTML = '';
-        if (!state.file) {
-          $('#optionsBlock').hidden = true;
-          $('#resizeBtn').disabled = true;
-          $('#previewBtn').disabled = true;
-          return;
-        }
-        const f = state.file;
-        const el = document.createElement('div');
-        el.className = 'file-item';
-        el.innerHTML =
-          '<img src="' + state.originalUrl + '" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />' +
-          '<div class="file-info"><div class="file-name">' + f.name + '</div>' +
-          '<div class="file-size">' + state.img.naturalWidth + '×' + state.img.naturalHeight + ' px · ' +
-          fmtSize(f.size) + '</div></div>' +
-          '<button class="remove">✕</button>';
-        list.appendChild(el);
-
-        $('#optionsBlock').hidden = false;
-        $('#resizeBtn').disabled = false;
-        $('#previewBtn').disabled = false;
-
-        $('#unit').value = 'px';
-        $('#dpi').value = 'auto';
-        updateDpiVisibility();
-
-        $('#width').value = state.img.naturalWidth;
-        $('#height').value = state.img.naturalHeight;
-
-        updateLockUI();
-        updatePreview();
-      }
-
-      function updateDpiVisibility() {
-        const unit = $('#unit').value;
-        $('#dpiField').hidden = (unit === 'px');
-        updateAutoDpiBadge();
-      }
-
-      function updateAutoDpiBadge() {
-        const isAuto = $('#dpi').value === 'auto';
-        const badge = $('#autoDpiBadge');
-        if (!isAuto || !state.img || $('#unit').value === 'px') {
-          badge.hidden = true;
-          return;
-        }
-        const dpi = calculateAutoDPI();
-        $('#autoDpiValue').textContent = dpi;
-        badge.hidden = false;
-      }
-
-      function updateLockUI() {
-        const btn = $('#lockBtn');
-        const row = $('#dimRow');
-        const hint = $('#dimHint');
-
-        if (state.locked) {
-          btn.textContent = '🔒';
-          btn.classList.add('locked');
-          btn.classList.remove('unlocked');
-          btn.title = 'Aspect ratio is locked — click to unlock';
-          row.classList.add('linked');
-          hint.textContent = '🔗 Width and height are linked — changing one updates the other.';
-        } else {
-          btn.textContent = '🔓';
-          btn.classList.add('unlocked');
-          btn.classList.remove('locked');
-          btn.title = 'Aspect ratio is unlocked — click to lock';
-          row.classList.remove('linked');
-          hint.textContent = '🔓 Width and height are independent — you can stretch the image.';
-        }
-      }
-
-      $('#lockBtn').addEventListener('click', () => {
-        state.locked = !state.locked;
-        updateLockUI();
-
-        if (state.locked && state.img) {
-          const w = parseFloat($('#width').value);
-          if (w > 0) {
-            const wPx = unitToPx(w);
-            const hPx = wPx / state.ratio;
-            $('#height').value = pxToUnit(hPx).toFixed(2);
-          }
-          updatePreview();
-        }
-      });
-
-      $('#width').addEventListener('input', () => {
-        if (!state.locked || !state.img) { updatePreview(); return; }
-        const w = parseFloat($('#width').value);
-        if (!(w > 0)) return;
-        const wPx = unitToPx(w);
-        const hPx = wPx / state.ratio;
-        $('#height').value = pxToUnit(hPx).toFixed(2);
-        updatePreview();
-      });
-
-      $('#height').addEventListener('input', () => {
-        if (!state.locked || !state.img) { updatePreview(); return; }
-        const h = parseFloat($('#height').value);
-        if (!(h > 0)) return;
-        const hPx = unitToPx(h);
-        const wPx = hPx * state.ratio;
-        $('#width').value = pxToUnit(wPx).toFixed(2);
-        updatePreview();
-      });
-
-      $('#unit').addEventListener('change', () => {
-        updateDpiVisibility();
-        if (!state.img) return;
-
-        const wPx = state.img.naturalWidth;
-        const hPx = state.img.naturalHeight;
-
-        if ($('#unit').value === 'px') {
-          $('#width').value = wPx;
-          $('#height').value = hPx;
-        } else {
-          const defaultWidthInches = 4;
-          const targetDPI = wPx / defaultWidthInches;
-          const wUnit = wPx / (targetDPI * UNIT_TO_INCH[$('#unit').value]);
-          $('#width').value = wUnit.toFixed(2);
-          $('#height').value = (hPx / (targetDPI * UNIT_TO_INCH[$('#unit').value])).toFixed(2);
-        }
-
-        updateAutoDpiBadge();
-        updatePreview();
-      });
-
-      $('#dpi').addEventListener('change', () => {
-        updateAutoDpiBadge();
-        if (!state.img) return;
-        updatePreview();
-      });
-
-      function updatePreview() {
-        if (!state.img) return;
-        const wPx = Math.round(unitToPx(parseFloat($('#width').value)));
-        const hPx = Math.round(unitToPx(parseFloat($('#height').value)));
-
-        if (!(wPx > 0) || !(hPx > 0)) {
-          $('#previewImg').removeAttribute('src');
-          $('#previewInfo').textContent = 'Enter a valid width and height';
-          return;
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = wPx;
-        canvas.height = hPx;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(state.img, 0, 0, wPx, hPx);
-
-
-        canvas.toBlob(blob => {
-          if (!blob) return;
-
-          state.pendingBlob = blob;
-          state.pendingName =
-            'resized-' +
-            (state.file ? state.file.name.replace(/\.[^.]+$/, '') : 'image') +
-            '.png';
-        }, 'image/png');
-
-
-        $('#previewImg').src = canvas.toDataURL('image/png');
-
-        const unit = $('#unit').value;
-        const dpi = getEffectiveDPI();
-        let extra = '';
-        if (unit !== 'px') {
-          extra = ' · ' + dpi + ' DPI';
-          if ($('#dpi').value === 'auto') extra += ' (auto)';
-        }
-        $('#previewInfo').textContent = wPx + ' × ' + hPx + ' px' + extra;
-
-        updateQualityWarning(wPx, hPx);
-      }
-
-      function updateQualityWarning(wPx, hPx) {
-        const warn = $('#qualityWarning');
-        const txt = $('#qualityWarningText');
-        const naturalW = state.img.naturalWidth;
-        const naturalH = state.img.naturalHeight;
-
-        if (wPx > naturalW * 1.5 || hPx > naturalH * 1.5) {
-          const scale = Math.max(wPx / naturalW, hPx / naturalH);
-          txt.textContent = 'Upscaling to ' + Math.round(scale * 100) +
-            '% of the original size — the image may look softer.';
-          warn.hidden = false;
-          return;
-        }
-
-        const unit = $('#unit').value;
-        if (unit !== 'px') {
-          const dpi = getEffectiveDPI();
-          if (dpi < 100 && $('#dpi').value !== 'auto') {
-            txt.textContent = 'Low DPI (' + dpi + ') will look pixelated when printed. Try Auto or 300 DPI.';
-            warn.hidden = false;
-            return;
-          }
-        }
-
-        warn.hidden = true;
-      }
-
-      function openCompareModal() {
-        if (!state.img) return;
-
-        const wPx = Math.round(unitToPx(parseFloat($('#width').value)));
-        const hPx = Math.round(unitToPx(parseFloat($('#height').value)));
-        if (!(wPx > 0) || !(hPx > 0)) { toast('Enter valid dimensions first'); return; }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = wPx; canvas.height = hPx;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(state.img, 0, 0, wPx, hPx);
-
-        const newUrl = canvas.toDataURL('image/png');
-        const newSize = Math.round(newUrl.split(',')[1].length * 0.75);
-
-        const naturalW = state.img.naturalWidth;
-        const naturalH = state.img.naturalHeight;
-
-        $('#cmpTitle').textContent = state.file.name;
-
-        $('#cmpOrigDim').textContent = naturalW + ' × ' + naturalH + ' px';
-        $('#cmpOrigSub').textContent = fmtSize(state.file.size);
-        $('#cmpNewDim').textContent = wPx + ' × ' + hPx + ' px';
-
-        const unit = $('#unit').value;
-        const dpi = getEffectiveDPI();
-        let physSub = '';
-        if (unit !== 'px') {
-          physSub = pxToUnit(wPx).toFixed(2) + ' × ' + pxToUnit(hPx).toFixed(2) + ' ' + unit +
-            ' · ' + dpi + ' DPI';
-          if ($('#dpi').value === 'auto') physSub += ' (auto)';
-        } else {
-          physSub = wPx + ' × ' + hPx + ' px';
-        }
-        $('#cmpNewSub').textContent = physSub;
-
-        const delta = $('#cmpDelta');
-        delta.className = 'delta-badge';
-        const pxChange = (wPx * hPx) / (naturalW * naturalH);
-        if (Math.abs(pxChange - 1) < 0.05) {
-          delta.textContent = '≈ same size';
-          delta.classList.add('good');
-        } else if (pxChange < 1) {
-          delta.textContent = Math.round((1 - pxChange) * 100) + '% smaller';
-          delta.classList.add('good');
-        } else {
-          delta.textContent = Math.round((pxChange - 1) * 100) + '% larger';
-          delta.classList.add('warn');
-        }
-
-        $('#cmpOrigImg').src = state.originalUrl;
-        $('#cmpNewImg').src = newUrl;
-
-        $('#cmpOrigDetails1').textContent = naturalW + ' × ' + naturalH + ' px';
-        $('#cmpOrigDetails2').textContent = fmtSize(state.file.size);
-        $('#cmpOrigDetails3').textContent = simplifyRatio(naturalW, naturalH);
-
-        $('#cmpNewDetails1').textContent = wPx + ' × ' + hPx + ' px';
-        $('#cmpNewDetails2').textContent = unit === 'px'
-          ? '—'
-          : pxToUnit(wPx).toFixed(2) + ' × ' + pxToUnit(hPx).toFixed(2) + ' ' + unit;
-        $('#cmpNewDetails3').textContent = '≈ ' + fmtSize(newSize);
-
-        const q = $('#cmpQuality');
-        q.className = 'quality-badge';
-        const scale = Math.max(wPx / naturalW, hPx / naturalH);
-        if (scale <= 1.0 && scale >= 0.75) {
-          q.textContent = '✨ Excellent — native resolution';
-          q.classList.add('excellent');
-        } else if (scale < 0.75 && scale >= 0.5) {
-          q.textContent = '✓ Good — slight downscale';
-          q.classList.add('good');
-        } else if (scale < 0.5) {
-          q.textContent = '⚠ Fair — significant downscale';
-          q.classList.add('fair');
-        } else if (scale > 1.5) {
-          q.textContent = '⚠ Upscaled — may look soft';
-          q.classList.add('poor');
-        } else {
-          q.textContent = '✓ Good';
-          q.classList.add('good');
-        }
-
-        canvas.toBlob(blob => {
-          state.pendingBlob = blob;
-          state.pendingName = 'resized-' + state.file.name.replace(/\.[^.]+$/, '') + '.png';
-        }, 'image/png', 0.95);
-
-        $('#cmpModal').classList.add('show');
-      }
-
-      function closeCompareModal() {
-        $('#cmpModal').classList.remove('show');
-      }
-
-      $('#cmpClose').addEventListener('click', closeCompareModal);
-      $('#cmpCancel').addEventListener('click', closeCompareModal);
-      $('#cmpModal').addEventListener('click', e => {
-        if (e.target === $('#cmpModal')) closeCompareModal();
-      });
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closeCompareModal();
-      });
-
-      $('#cmpDownload').addEventListener('click', () => {
-        if (state.pendingBlob) {
-          const url = URL.createObjectURL(state.pendingBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = state.pendingName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
-          toast('Resized image downloaded 🎉');
-          closeCompareModal();
-        }
-      });
-
-      async function doResize() {
-        if (!state.img) return;
-
-        const targetWpx = Math.round(unitToPx(parseFloat($('#width').value)));
-        const targetHpx = Math.round(unitToPx(parseFloat($('#height').value)));
-
-        if (!(targetWpx > 0) || !(targetHpx > 0)) {
-          toast('Enter valid dimensions');
-          return;
-        }
-
-        const btn = $('#resizeBtn');
-        btn.disabled = true;
-        btn.textContent = 'Resizing…';
-
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = targetWpx;
-          canvas.height = targetHpx;
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(state.img, 0, 0, targetWpx, targetHpx);
-
-          const mimeMap = {
-            'image/jpeg': 'image/jpeg',
-            'image/png': 'image/png',
-            'image/webp': 'image/webp'
-          };
-          const outMime = mimeMap[state.file.type] || 'image/png';
-          const ext = outMime.split('/')[1].replace('jpeg', 'jpg');
-
-          canvas.toBlob(blob => {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'resized-' + state.file.name.replace(/\.[^.]+$/, '') + '.' + ext;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 3000);
-
-            toast('Resized to ' + targetWpx + '×' + targetHpx + ' 🎉');
-            btn.disabled = false;
-            btn.textContent = '📐 Resize & preview';
-          }, outMime, 0.95);
-        } catch (e) {
-          console.error(e);
-          toast('Resize failed');
-          btn.disabled = false;
-          btn.textContent = '📐 Resize & preview';
-        }
-      }
-
-      function fmtSize(b) {
-        if (b < 1024) return b + ' B';
-        if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-        return (b / 1048576).toFixed(2) + ' MB';
-      }
-
-      function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-      function simplifyRatio(w, h) {
-        const g = gcd(w, h);
-        return (w / g) + ':' + (h / g);
-      }
-
-      const dz = $('#dropzone');
-      const fi = $('#fileInput');
-
-      dz.addEventListener('click', () => fi.click());
-      dz.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
-      });
-
-      fi.addEventListener('change', () => { addFile(fi.files); fi.value = ''; });
-
-      ['dragenter', 'dragover'].forEach(evt =>
-        dz.addEventListener(evt, e => {
-          e.preventDefault(); e.stopPropagation();
-          dz.classList.add('dragover');
-        })
-      );
-      ['dragleave', 'drop'].forEach(evt =>
-        dz.addEventListener(evt, e => {
-          e.preventDefault(); e.stopPropagation();
-          if (evt === 'dragleave' && dz.contains(e.relatedTarget)) return;
-          dz.classList.remove('dragover');
-          if (evt === 'drop' && e.dataTransfer.files.length) addFile(e.dataTransfer.files);
-        })
-      );
-
-      window.addEventListener('dragover', e => {
-        if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault();
-      });
-      window.addEventListener('drop', e => {
-        if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault();
-      });
-
-      $('#fileList').addEventListener('click', e => {
-        if (!e.target.closest('.remove')) return;
-        state.file = null;
-        state.img = null;
-        renderFile();
-      });
-
-
-      $('#resizeBtn').addEventListener('click', openCompareModal);
-      $('#previewBtn').addEventListener('click', openCompareModal);
-
-      /* ==========================================================
-         TOOL BRIDGE INTEGRATION
-         ========================================================== */
-
-      (async function receiveIncomingFiles() {
-        try {
-          const files = await window.ToolBridge?.consumeIncomingFiles?.();
-          if (!files || !files.length) return;
-          await addFile(files);
-          try { toast('📥 Received from another tool'); } catch (_) { }
-        } catch (err) {
-          console.error('[bridge] receive failed:', err);
-        }
-      })();
-
-      // 2. Add the same styled Send to menu to the comparison modal.
-
-      (function setupSendTo() {
-        if (!window.ToolBridge) return;
-
-        function addSendTo(container) {
-          if (!container || container.querySelector('.send-to-wrap')) return;
-
-          window.ToolBridge.injectSendToButton(container, function () {
-            if (!state.pendingBlob) {
-              toast('Please wait for the resized image preview');
-              return null;
-            }
-
-            return {
-              blob: state.pendingBlob,
-              fileName: state.pendingName || 'resized-image.png',
-              mimeType: state.pendingBlob.type || 'image/png'
-            };
-          });
-        }
-
-        // Keep Send to in the comparison modal as well.
-        addSendTo(document.querySelector('.cmp-footer'));
-      })();
-
-
-    })();
+(function () {
+  'use strict';
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  let toastTimer = null;
+  function toast(m) {
+    const el = $('#toast');
+    el.textContent = m;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  /* ---------- presets ---------- */
+  const SOCIAL = {
+    'Facebook': [['Profile', 170, 170], ['Cover photo', 820, 312], ['Post', 1200, 630], ['Story', 1080, 1920]],
+    'Instagram': [['Profile', 320, 320], ['Square post', 1080, 1080], ['Portrait post', 1080, 1350], ['Landscape post', 1080, 566], ['Story / Reel', 1080, 1920]],
+    'X (Twitter)': [['Profile', 400, 400], ['Header', 1500, 500], ['Post', 1600, 900]],
+    'LinkedIn': [['Profile', 400, 400], ['Banner', 1584, 396], ['Post', 1200, 627]],
+    'YouTube': [['Thumbnail', 1280, 720], ['Channel banner', 2560, 1440], ['Profile', 800, 800]],
+    'WhatsApp': [['Profile', 500, 500], ['Status', 1080, 1920]],
+    'Pinterest': [['Standard pin', 1000, 1500], ['Profile', 165, 165]]
+  };
+  const PASSPORT = [
+    ['Standard passport photo — 35 × 45 mm', 35, 45],
+    ['US / India visa — 2 × 2 in (51 × 51 mm)', 51, 51],
+    ['Small ID / exam form — 25 × 35 mm', 25, 35],
+    ['China visa — 33 × 48 mm', 33, 48],
+    ['Canada — 50 × 70 mm', 50, 70],
+    ['Stamp size — 20 × 25 mm', 20, 25]
+  ];
+
+  const state = { items: [], mode: 'size', locked: true, drive: 'w', busy: false };
+  let uid = 0;
+
+  /* ---------- helpers ---------- */
+  const UNIT_IN = { cm: 1 / 2.54, mm: 1 / 25.4, in: 1 };
+  const toPx = (v, u, dpi) => u === 'px' ? v : v * UNIT_IN[u] * dpi;
+  const fromPx = (px, u, dpi) => u === 'px' ? px : px / (UNIT_IN[u] * dpi);
+  const fmtDim = (v, u) => u === 'px' ? String(Math.round(v)) : String(+v.toFixed(2));
+  const num = sel => { const v = parseFloat($(sel).value); return v > 0 ? v : null; };
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const baseName = f => f.name.replace(/\.[^.]+$/, '');
+
+  /* ---------- target dimensions for one image (depends on active tab) ---------- */
+  function dimsFor(it) {
+    const m = state.mode;
+    if (m === 'size') {
+      const u = $('#unit').value, dpi = +$('#dpi').value;
+      let w = num('#width'), h = num('#height');
+      w = w && toPx(w, u, dpi); h = h && toPx(h, u, dpi);
+      const r = it.w / it.h;
+      if (state.locked && w && h) { if (state.drive === 'w') h = w / r; else w = h * r; }
+      else if (w && !h) h = w / r;
+      else if (h && !w) w = h * r;
+      else if (!w && !h) { w = it.w; h = it.h; }
+      w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+      return { w, h, fit: 'stretch', tag: w + 'x' + h, sheet: 'none' };
+    }
+    if (m === 'percent') {
+      const p = num('#pct') || 100;
+      const w = Math.max(1, Math.round(it.w * p / 100)), h = Math.max(1, Math.round(it.h * p / 100));
+      return { w, h, fit: 'stretch', tag: Math.round(p) + 'pct', sheet: 'none' };
+    }
+    if (m === 'social') {
+      const w = Math.round(num('#sw') || it.w), h = Math.round(num('#sh') || it.h);
+      return { w, h, fit: $('#fit').value, tag: slug($('#platform').value) + '-' + w + 'x' + h, sheet: 'none' };
+    }
+    const dpi = +$('#pdpi').value;
+    const mw = num('#pmw') || 35, mh = num('#pmh') || 45;
+    const w = Math.max(1, Math.round(mw / 25.4 * dpi)), h = Math.max(1, Math.round(mh / 25.4 * dpi));
+    const sheet = $('#sheet').value;
+    return { w, h, dpi, mw, mh, fit: $('#fit').value, sheet,
+      tag: 'passport-' + +mw.toFixed(1) + 'x' + +mh.toFixed(1) + 'mm' + (sheet !== 'none' ? '-sheet' : '') };
+  }
+
+  function sheetLayout(d) {
+    if (!d || d.sheet === 'none') return null;
+    const dpi = d.dpi;
+    const sw = d.sheet === '4x6' ? Math.round(6 * dpi) : Math.round(8.27 * dpi);
+    const sh = d.sheet === '4x6' ? Math.round(4 * dpi) : Math.round(11.69 * dpi);
+    const gap = Math.round(dpi * 0.06), margin = Math.round(dpi * 0.12);
+    const cols = Math.floor((sw - 2 * margin + gap) / (d.w + gap));
+    const rows = Math.floor((sh - 2 * margin + gap) / (d.h + gap));
+    if (cols < 1 || rows < 1) return null;
+    return { sw, sh, gap, cols, rows, label: d.sheet === '4x6' ? '4×6 in' : 'A4' };
+  }
+
+  /* ---------- export settings ---------- */
+  function targetBytes() {
+    const v = num('#tsize');
+    if (!v) return 0;
+    return Math.round(v * ($('#tunit').value === 'MB' ? 1048576 : 1024));
+  }
+  function pickMime(it, hasTarget) {
+    const f = $('#format').value;
+    let mime;
+    if (f === 'original') mime = ['image/jpeg', 'image/png', 'image/webp'].includes(it.file.type) ? it.file.type : 'image/png';
+    else mime = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[f];
+    if (hasTarget && mime === 'image/png') mime = 'image/jpeg'; // PNG can't be tuned to a file size
+    return mime;
+  }
+  const toBlob = (c, mime, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Could not create image')), mime, q));
+
+  async function encode(c, mime, target) {
+    if (mime === 'image/png') return { blob: await toBlob(c, mime) };
+    if (!target) return { blob: await toBlob(c, mime, 0.92) };
+    let lo = 0.05, hi = 0.95;
+    let best = await toBlob(c, mime, lo);
+    if (best.size > target) return { blob: best, missed: true };
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      const b = await toBlob(c, mime, mid);
+      if (b.size <= target) { best = b; lo = mid; } else hi = mid;
+    }
+    return { blob: best };
+  }
+
+  /* ---------- drawing ---------- */
+  function render(it, d, mime) {
+    if (d.w * d.h > 1e8) throw new Error('Output size is too large');
+    const c = document.createElement('canvas');
+    c.width = d.w; c.height = d.h;
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    if (d.fit === 'contain') { x.fillStyle = $('#bg').value; x.fillRect(0, 0, d.w, d.h); }
+    else if (mime === 'image/jpeg') { x.fillStyle = '#ffffff'; x.fillRect(0, 0, d.w, d.h); }
+    let dw = d.w, dh = d.h, dx = 0, dy = 0;
+    if (d.fit === 'cover' || d.fit === 'contain') {
+      const s = (d.fit === 'cover' ? Math.max : Math.min)(d.w / it.w, d.h / it.h);
+      dw = it.w * s; dh = it.h * s;
+      dx = (d.w - dw) / 2;
+      dy = (d.h - dh) * (state.mode === 'passport' && d.fit === 'cover' ? 0.3 : 0.5); // passport: keep head room
+    }
+    x.drawImage(it.img, dx, dy, dw, dh);
+    return c;
+  }
+
+  function makeSheet(photo, L) {
+    const c = document.createElement('canvas');
+    c.width = L.sw; c.height = L.sh;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, L.sw, L.sh);
+    const gw = L.cols * photo.width + (L.cols - 1) * L.gap;
+    const gh = L.rows * photo.height + (L.rows - 1) * L.gap;
+    const ox = Math.round((L.sw - gw) / 2), oy = Math.round((L.sh - gh) / 2);
+    x.strokeStyle = '#cfcfcf'; x.lineWidth = 1;
+    for (let r = 0; r < L.rows; r++) for (let k = 0; k < L.cols; k++) {
+      const px = ox + k * (photo.width + L.gap), py = oy + r * (photo.height + L.gap);
+      x.drawImage(photo, px, py);
+      x.strokeRect(px + .5, py + .5, photo.width - 1, photo.height - 1);
+    }
+    return c;
+  }
+
+  async function processItem(it) {
+    const d = dimsFor(it);
+    const target = targetBytes();
+    const mime = pickMime(it, !!target);
+    let canvas = render(it, d, mime);
+    if (d.sheet !== 'none') {
+      const L = sheetLayout(d);
+      if (!L) throw new Error('Photo is bigger than the selected sheet');
+      canvas = makeSheet(canvas, L);
+    }
+    const res = await encode(canvas, mime, target);
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[res.blob.type] || 'png';
+    return { blob: res.blob, fileName: baseName(it.file) + '-' + d.tag + '.' + ext, mimeType: res.blob.type, missed: !!res.missed };
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  /* ---------- UI refresh ---------- */
+  function describe(it) {
+    const d = dimsFor(it);
+    let note = '', warn = false;
+    if (d.w > it.w * 1.5 || d.h > it.h * 1.5) { note = 'Upscaled — may look soft'; warn = true; }
+    if (d.sheet !== 'none') {
+      const L = sheetLayout(d);
+      note = L ? (L.cols * L.rows) + ' photos on a ' + L.label + ' sheet' : 'Photo is bigger than the sheet';
+      warn = !L;
+    }
+    return { chip: d.w + ' × ' + d.h, note, warn };
+  }
+
+  function updateAll() {
+    const first = state.items[0];
+    $('#width').placeholder = first ? first.w + ' (original)' : 'Original';
+    $('#height').placeholder = first ? first.h + ' (original)' : 'Original';
+    $('#dpiRow').hidden = $('#unit').value === 'px';
+    const p = num('#pct') || 100;
+    $('#pctHelp').textContent = 'Make my image ' + Math.round(p) + '% of original size';
+    $('#fitBox').hidden = !(state.mode === 'social' || state.mode === 'passport');
+    $('#bgRow').hidden = $('#fit').value !== 'contain';
+
+    if (state.mode === 'passport') {
+      const dpi = +$('#pdpi').value, mw = num('#pmw') || 35, mh = num('#pmh') || 45;
+      const pw = Math.round(mw / 25.4 * dpi), ph = Math.round(mh / 25.4 * dpi);
+      let t = +mw.toFixed(1) + ' × ' + +mh.toFixed(1) + ' mm  =  ' + pw + ' × ' + ph + ' px at ' + dpi + ' DPI';
+      const L = sheetLayout({ w: pw, h: ph, dpi, sheet: $('#sheet').value });
+      if ($('#sheet').value !== 'none') t += L ? '  ·  ' + (L.cols * L.rows) + ' photos per ' + L.label + ' sheet' : '  ·  too big for this sheet';
+      $('#pInfo').textContent = t;
+    }
+
+    const hint = $('#tHint');
+    const f = $('#format').value;
+    const pngLike = f === 'png' || (f === 'original' && first && first.file.type !== 'image/jpeg' && first.file.type !== 'image/webp');
+    if (targetBytes() && pngLike) { hint.textContent = "PNG can't be squeezed to a size — it will be saved as JPG."; hint.classList.add('warn'); }
+    else { hint.textContent = 'Max output size. Works for JPG / WEBP.'; hint.classList.remove('warn'); }
+
+    $('#rzCount').textContent = state.items.length
+      ? state.items.length + (state.items.length > 1 ? ' images' : ' image') + ' added'
+      : 'No images yet · JPG, PNG, WEBP';
+
+    $$('.rz-card').forEach(el => {
+      const it = state.items.find(i => i.id === +el.dataset.id);
+      if (!it) return;
+      const d = describe(it);
+      $('.rz-new', el).textContent = d.chip;
+      const n = $('.rz-note', el);
+      n.textContent = d.note; n.classList.toggle('warn', d.warn);
+      $('.rz-res', el).textContent = it.result ? '  →  ' + it.result : '';
+    });
+  }
+
+  function renderCards() {
+    const grid = $('#rzFiles');
+    grid.innerHTML = '';
+    $('#rzDrop').hidden = state.items.length > 0;
+    grid.hidden = !state.items.length;
+    $('#exportBtn').disabled = !state.items.length;
+    state.items.forEach(it => {
+      const el = document.createElement('div');
+      el.className = 'rz-card';
+      el.dataset.id = it.id;
+      el.innerHTML =
+        '<button class="rz-x" type="button" title="Remove" aria-label="Remove">✕</button>' +
+        '<div class="rz-thumb"><img alt=""></div>' +
+        '<div class="rz-meta"><div class="rz-name" title="' + esc(it.file.name) + '">' + esc(it.file.name) + '</div>' +
+        '<div class="rz-dims"><span class="rz-chip">' + it.w + ' × ' + it.h + '</span><span class="rz-arrow">→</span><span class="rz-chip rz-new">—</span></div>' +
+        '<div class="rz-sub">' + fmtSize(it.file.size) + '<span class="rz-res"></span></div>' +
+        '<div class="rz-note"></div></div>';
+      $('img', el).src = it.url;
+      grid.appendChild(el);
+    });
+    updateAll();
+  }
+
+  /* ---------- adding files ---------- */
+  async function addFiles(list) {
+    const files = Array.from(list || []).filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name));
+    if (!files.length) { toast('Please choose image files'); return; }
+    let bad = 0;
+    for (const f of files) {
+      const url = URL.createObjectURL(f);
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+        state.items.push({ id: ++uid, file: f, img, url, w: img.naturalWidth, h: img.naturalHeight, result: null });
+      } catch (e) { URL.revokeObjectURL(url); bad++; }
+    }
+    if (bad) toast(bad + ' file(s) could not be read');
+    renderCards();
+  }
+
+  /* ---------- tabs ---------- */
+  function setMode(m) {
+    state.mode = m;
+    $$('.rz-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== m);
+    if (m === 'passport' && $('#fit').dataset.for !== 'passport') { $('#fit').value = 'cover'; $('#fit').dataset.for = 'passport'; }
+    if (m === 'social' && $('#fit').dataset.for !== 'social') { $('#fit').value = 'cover'; $('#fit').dataset.for = 'social'; }
+    state.items.forEach(i => i.result = null);
+    updateAll();
+  }
+  $$('.rz-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  /* ---------- by-size inputs ---------- */
+  let prevUnit = 'px';
+  function onDim(which) {
+    state.drive = which;
+    if (!(state.locked && state.items.length)) return;
+    const it = state.items[0], r = it.w / it.h, u = $('#unit').value, dpi = +$('#dpi').value;
+    const v = num(which === 'w' ? '#width' : '#height');
+    const other = which === 'w' ? '#height' : '#width';
+    if (!v) { $(other).value = ''; return; }
+    const px = toPx(v, u, dpi);
+    $(other).value = fmtDim(fromPx(which === 'w' ? px / r : px * r, u, dpi), u);
+  }
+  $('#width').addEventListener('input', () => onDim('w'));
+  $('#height').addEventListener('input', () => onDim('h'));
+  $('#lock').addEventListener('change', () => {
+    state.locked = $('#lock').checked;
+    if (state.locked) onDim(state.drive);
+  });
+  $('#resetDims').addEventListener('click', () => { $('#width').value = ''; $('#height').value = ''; $('#panelPing').click(); });
+  $('#unit').addEventListener('change', () => {
+    const u = $('#unit').value, dpi = +$('#dpi').value;
+    ['#width', '#height'].forEach(s => { const v = num(s); if (v) $(s).value = fmtDim(fromPx(toPx(v, prevUnit, dpi), u, dpi), u); });
+    prevUnit = u;
+  });
+
+  /* ---------- percentage ---------- */
+  $('#pctRange').addEventListener('input', () => { $('#pct').value = $('#pctRange').value; });
+  $('#pct').addEventListener('input', () => { const v = num('#pct'); if (v) $('#pctRange').value = Math.min(300, v); });
+
+  /* ---------- social presets ---------- */
+  const plat = $('#platform'), pre = $('#preset');
+  Object.keys(SOCIAL).forEach(k => plat.add(new Option(k, k)));
+  function fillPresets() {
+    pre.innerHTML = '';
+    SOCIAL[plat.value].forEach((p, i) => pre.add(new Option(p[0] + ' (' + p[1] + ' × ' + p[2] + ')', i)));
+    applyPreset();
+  }
+  function applyPreset() {
+    const p = SOCIAL[plat.value][+pre.value || 0];
+    $('#sw').value = p[1]; $('#sh').value = p[2];
+  }
+  plat.addEventListener('change', fillPresets);
+  pre.addEventListener('change', applyPreset);
+  fillPresets();
+
+  /* ---------- passport presets ---------- */
+  const pp = $('#ppreset');
+  PASSPORT.forEach((p, i) => pp.add(new Option(p[0], i)));
+  function applyPassport() { const p = PASSPORT[+pp.value || 0]; $('#pmw').value = p[1]; $('#pmh').value = p[2]; }
+  pp.addEventListener('change', applyPassport);
+  applyPassport();
+
+  /* ---------- any setting change -> refresh numbers, forget old export result ---------- */
+  const panel = $('#rzPanel');
+  const ping = document.createElement('button');
+  ping.id = 'panelPing'; ping.hidden = true; ping.type = 'button';
+  panel.appendChild(ping);
+  ping.addEventListener('click', () => { state.items.forEach(i => i.result = null); updateAll(); });
+  ['input', 'change'].forEach(ev => panel.addEventListener(ev, () => { state.items.forEach(i => i.result = null); updateAll(); }));
+
+  /* ---------- upload / drag & drop ---------- */
+  const fi = $('#fileInput'), dz = $('#rzDrop'), stage = $('#rzStage');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+  $('#addBtn').addEventListener('click', () => fi.click());
+  fi.addEventListener('change', () => { addFiles(fi.files); fi.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => stage.addEventListener(ev, e => { e.preventDefault(); stage.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => stage.addEventListener(ev, e => {
+    e.preventDefault();
+    if (ev === 'dragleave' && stage.contains(e.relatedTarget)) return;
+    stage.classList.remove('dragover');
+    if (ev === 'drop' && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  }));
+  window.addEventListener('dragover', e => { if (!e.target.closest || !e.target.closest('#rzStage')) e.preventDefault(); });
+  window.addEventListener('drop', e => { if (!e.target.closest || !e.target.closest('#rzStage')) e.preventDefault(); });
+
+  $('#rzFiles').addEventListener('click', e => {
+    const x = e.target.closest('.rz-x');
+    if (!x) return;
+    const id = +x.closest('.rz-card').dataset.id;
+    const it = state.items.find(i => i.id === id);
+    if (it) URL.revokeObjectURL(it.url);
+    state.items = state.items.filter(i => i.id !== id);
+    renderCards();
+  });
+  $('#clearBtn').addEventListener('click', () => {
+    state.items.forEach(i => URL.revokeObjectURL(i.url));
+    state.items = [];
+    renderCards();
+  });
+
+  /* ---------- export ---------- */
+  $('#exportBtn').addEventListener('click', async () => {
+    if (!state.items.length || state.busy) return;
+    state.busy = true;
+    const btn = $('#exportBtn');
+    const idle = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Exporting…';
+    let ok = 0, missed = null;
+    for (const it of state.items) {
+      try {
+        const r = await processItem(it);
+        download(r.blob, r.fileName);
+        it.result = fmtSize(r.blob.size);
+        if (r.missed && !missed) missed = r;
+        ok++;
+        if (state.items.length > 1) await sleep(350);
+      } catch (e) { console.error(e); toast(e.message || 'Export failed'); }
+    }
+    btn.innerHTML = idle; btn.disabled = false; state.busy = false;
+    updateAll();
+    if (ok) toast(missed
+      ? "Exported, but couldn't reach the size limit (smallest possible: " + fmtSize(missed.blob.size) + ')'
+      : 'Exported ' + ok + (ok > 1 ? ' images 🎉' : ' image 🎉'));
+  });
+
+  /* ---------- tool bridge ---------- */
+  (async function receiveIncomingFiles() {
+    try {
+      const files = await window.ToolBridge?.consumeIncomingFiles?.();
+      if (!files || !files.length) return;
+      await addFiles(files);
+      toast('📥 Received from another tool');
+    } catch (err) { console.error('[bridge] receive failed:', err); }
+  })();
+
+  (function setupSendTo() {
+    if (!window.ToolBridge) return;
+    window.ToolBridge.injectSendToButton($('#rzSend'), async function () {
+      if (!state.items.length) return [];
+      const outs = [];
+      for (const it of state.items) outs.push(await processItem(it));
+      return outs;
+    });
+  })();
+
+  updateAll();
+})();
+
 
 
     /* ===== Hero gradient text follows the cursor ===== */
