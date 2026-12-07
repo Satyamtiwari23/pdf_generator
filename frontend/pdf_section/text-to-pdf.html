@@ -17,6 +17,23 @@
   <script src="../tool-bridge.js"></script>
   <script src="../js/app-shell.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ===== Text to PDF — structure detection UI ===== */
+    body[data-page="text-to-pdf"] .struct-hint { margin: 8px 0 0; font-size: .76rem; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    body[data-page="text-to-pdf"] .struct-hint code { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); font-weight: 800; }
+    body[data-page="text-to-pdf"] .detect-info { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    body[data-page="text-to-pdf"] .detect-chip { padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-text); font-size: .76rem; font-weight: 800; }
+    body[data-page="text-to-pdf"] .outline-box { margin: 0 0 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--dash-panel); overflow: hidden; }
+    body[data-page="text-to-pdf"] .outline-box > summary { padding: 12px 16px; cursor: pointer; font-size: .86rem; font-weight: 800; color: var(--ink); }
+    body[data-page="text-to-pdf"] .outline-list { max-height: 300px; overflow: auto; border-top: 1px solid var(--line); padding: 8px 12px; display: grid; gap: 6px; }
+    body[data-page="text-to-pdf"] .outline-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
+    body[data-page="text-to-pdf"] .outline-row select { padding: 7px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--dash-panel); color: var(--ink); font: inherit; font-size: .78rem; font-weight: 700; }
+    body[data-page="text-to-pdf"] .outline-text { font-size: .8rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body[data-page="text-to-pdf"] .outline-text.is-h1 { font-size: .95rem; font-weight: 800; color: var(--ink); }
+    body[data-page="text-to-pdf"] .outline-text.is-h2 { font-size: .88rem; font-weight: 800; color: var(--ink); padding-left: 12px; }
+    body[data-page="text-to-pdf"] .outline-text.is-h3 { font-weight: 800; color: var(--ink); padding-left: 24px; }
+    @media (max-width: 560px) { body[data-page="text-to-pdf"] .outline-row { grid-template-columns: 1fr; } }
+  </style>
 </head>
 
 <body class="has-custom-cursor" data-page="text-to-pdf">
@@ -85,7 +102,7 @@
         <div class="page-heading">
           <span class="workspace-kicker">PDF TOOL</span>
           <h1>Turn <span class="grad">text into a PDF</span></h1>
-          <p>Write or paste your content, choose a size and font, generate a preview, and reorder pages before downloading.</p>
+          <p>Write or paste your content — headings, subheadings and paragraphs are detected automatically. Choose a size and font, preview, and reorder pages before downloading.</p>
         </div>
 <section class="card">
       <div class="field">
@@ -94,6 +111,7 @@
           placeholder="Start typing here…
 
 Blank lines create new paragraphs. Long text is automatically split across pages, and you can reorder everything in the preview."></textarea>
+        <p class="struct-hint">Tip: type naturally — lines like <code>1. Introduction</code>, <code>CHAPTER 2</code> or a short title line are detected as headings. Or be exact with <code># Heading</code>, <code>## Subheading</code>, <code>### Minor heading</code> and <code>- bullet</code>.</p>
       </div>
 
       <div class="options">
@@ -120,6 +138,14 @@ Blank lines create new paragraphs. Long text is automatically split across pages
             <option value="20">Extra large — 20pt</option>
           </select>
         </div>
+        <div class="field">
+          <label for="structure">Structure detection</label>
+          <select id="structure">
+            <option value="auto" selected>Smart — detect headings &amp; paragraphs</option>
+            <option value="md">Markdown only (# ## ### and - bullets)</option>
+            <option value="off">Off — plain text, as typed</option>
+          </select>
+        </div>
       </div>
 
       <div class="actions">
@@ -135,6 +161,13 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         </div>
         <button class="btn btn-primary" id="downloadBtnTop">⬇ Download PDF</button>
       </div>
+
+      <div class="detect-info" id="detectInfo"></div>
+      <details class="outline-box" id="outlineBox" hidden>
+        <summary>🧭 Detected structure — fix anything that looks wrong</summary>
+        <div class="outline-list" id="outlineList"></div>
+      </details>
+
       <div class="page-grid" id="pageGrid"></div>
       <div class="preview-foot">
         <button class="btn btn-primary" id="downloadBtn">⬇ Download final PDF</button>
@@ -167,12 +200,15 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
       }
 
-      const state = { pages: [] };
+      const state = { pages: [], blocks: [], cfg: null };
 
+      /* ============================================================
+         1. TEXT MEASURING / WRAPPING
+         ============================================================ */
       const mCanvas = document.createElement('canvas');
       const mCtx = mCanvas.getContext('2d');
-      function wrapText(text, fontSize, maxWidth) {
-        mCtx.font = fontSize + 'px Helvetica, Arial, sans-serif';
+      function wrapText(text, fontSize, maxWidth, bold) {
+        mCtx.font = (bold ? 'bold ' : '') + fontSize + 'px Helvetica, Arial, sans-serif';
         const out = [];
         const paragraphs = String(text).replace(/\r\n/g, '\n').split('\n');
         for (let p = 0; p < paragraphs.length; p++) {
@@ -197,27 +233,189 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         return out;
       }
 
-      function buildTextPages(text, sizeKey, orientation, fontSize) {
-        const dims = pageDims(sizeKey, orientation);
-        const margin = 56;
-        const lineHeight = fontSize * 1.5;
-        const maxWidth = dims.w - margin * 2;
-        const maxLines = Math.max(1, Math.floor((dims.h - margin * 2) / lineHeight));
-        const allLines = wrapText(text, fontSize, maxWidth);
-        const pages = [];
-        for (let i = 0; i < allLines.length; i += maxLines) {
-          pages.push({
-            id: uid(), lines: allLines.slice(i, i + maxLines),
-            pageW: dims.w, pageH: dims.h, margin, fontSize, lineHeight
-          });
+      /* ============================================================
+         2. STRUCTURE DETECTION  (text -> blocks)
+            block = { type: 'h' | 'p' | 'bullet', level?: 1-3, text, src }
+            h1 = Heading · h2 = Subheading · h3 = Minor heading
+         ============================================================ */
+      const STOP = new Set(['a', 'an', 'the', 'and', 'or', 'but', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from', 'as', 'vs', 'is', 'are', 'nor']);
+      const BULLET_RE = /^\s*[-*•–]\s+(\S.*)$/;
+
+      function cleanInline(s) {
+        return String(s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\s+$/, '');
+      }
+
+      function isTitleCase(t) {
+        const words = t.replace(/[:?]$/, '').split(/\s+/);
+        let sig = 0, cap = 0;
+        words.forEach((w, i) => {
+          const c = w.replace(/^[^A-Za-z0-9]+/, '');
+          if (!c) return;
+          if (i > 0 && STOP.has(c.toLowerCase())) return;
+          sig++;
+          if (/^[A-Z0-9]/.test(c)) cap++;
+        });
+        const first = words[0].replace(/^[^A-Za-z0-9]+/, '');
+        return sig > 0 && cap / sig >= 0.75 && /^[A-Z0-9]/.test(first);
+      }
+
+      const GREETING_RE = /^(hi|hello|hey|dear|thanks|thank|regards|sir|madam|namaste|bhai)\b/i;
+
+      // Looks at ONE line and says whether it is a heading.
+      // ctx = { single: this line stands alone (or is clearly followed by body text), nextLen: length of the text after it, first: very first line of the text }
+      // Returns null or { level: 1-3, kind }.
+      function autoLevel(t, ctx, listy) {
+        const words = t.split(/\s+/), wc = words.length;
+        if (t.length > 90 || wc > 12) return null;
+        const endsPunct = /[.!;,]$/.test(t);
+
+        // "Chapter 3", "Unit 2: Sorting", "Appendix A" …
+        if (/^(chapter|part|unit|module|lesson|appendix|section)\b/i.test(t) && wc <= 9 && !endsPunct) return { level: 1, kind: 'kw' };
+
+        // common section names standing alone
+        if (ctx.single && /^(abstract|introduction|conclusions?|summary|references|bibliography|overview|acknowledg(e)?ments?|objectives?|methodology|results|discussion|contents|preface)\s*:?$/i.test(t)) return { level: 2, kind: 'sec' };
+
+        // numbered: "1. Intro" -> H1, "1.2 Scope" -> H2, "1.2.3 Detail" -> H3
+        const nm = t.match(/^(\d+(?:\.\d+){0,3})[.)]?\s+(\S.*)$/);
+        if (nm) {
+          const rest = nm[2], depth = nm[1].split('.').length;
+          if (!/[.!;,]$/.test(rest) && rest.split(/\s+/).length <= 9 && /^[A-Za-z]/.test(rest) && (ctx.single || depth >= 2)) return { level: Math.min(depth, 3), kind: 'num' };
         }
-        if (!pages.length) pages.push({
-          id: uid(), lines: [''], pageW: dims.w, pageH: dims.h,
-          margin, fontSize, lineHeight
+
+        // ALL CAPS line
+        const letters = t.replace(/[^A-Za-z]/g, '');
+        if (letters.length >= 3 && t === t.toUpperCase() && wc <= 9 && !endsPunct) return { level: 1, kind: 'caps' };
+
+        if (!ctx.single) return null;
+
+        // "Key points:" on its own line
+        if (/^[^.!?]{2,60}:$/.test(t) && wc <= 8) return { level: 3, kind: 'colon' };
+
+        if (listy) return null;   // document is mostly short lines (a list) — don't guess
+
+        // Short Title Case line followed by a longer chunk of text
+        if (ctx.nextLen > t.length * 1.5 && wc <= 8 && !endsPunct && !GREETING_RE.test(t) && isTitleCase(t)) {
+          return { level: ctx.first ? 1 : 2, kind: 'title' };
+        }
+        return null;
+      }
+
+      function parseBlocks(text, mode) {
+        const src = String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
+        if (mode === 'off') return [{ type: 'p', text: src, src: 'off' }];
+
+        const groups = []; let cur = [];
+        src.split('\n').forEach(l => {
+          if (l.trim() === '') { if (cur.length) { groups.push(cur); cur = []; } } else cur.push(l);
+        });
+        if (cur.length) groups.push(cur);
+
+        const shortSingles = groups.filter(g => g.length === 1 && g[0].trim().split(/\s+/).length <= 8).length;
+        const listy = groups.length >= 4 && shortSingles / groups.length > 0.6;
+
+        const blocks = [];
+        groups.forEach((g, gi) => {
+          let para = [];
+          const flush = () => { if (para.length) { blocks.push({ type: 'p', text: para.join('\n'), src: 'auto' }); para = []; } };
+          for (let i = 0; i < g.length; i++) {
+            const raw = g[i], t = raw.trim();
+
+            const md = t.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+            if (md) { flush(); blocks.push({ type: 'h', level: Math.min(md[1].length, 3), text: cleanInline(md[2]), src: 'md' }); continue; }
+
+            if (!para.length && i + 1 < g.length && /^(=+|-{3,})$/.test(g[i + 1].trim()) && !BULLET_RE.test(raw)) {
+              blocks.push({ type: 'h', level: g[i + 1].trim()[0] === '=' ? 1 : 2, text: cleanInline(t), src: 'md' }); i++; continue;
+            }
+            if (/^([-*_])\1{2,}$/.test(t)) { flush(); continue; }   // horizontal rule
+
+            const bm = raw.match(BULLET_RE);
+            if (bm) { flush(); blocks.push({ type: 'bullet', text: cleanInline(bm[1]), src: 'md' }); continue; }
+
+            const last = blocks[blocks.length - 1];
+            if (last && last.type === 'bullet' && !para.length && /^\s{2,}\S/.test(raw)) { last.text += ' ' + cleanInline(t); continue; }
+
+            if (mode === 'auto' && !para.length) {
+              let ctx;
+              if (g.length === 1) {
+                ctx = { single: true, nextLen: gi < groups.length - 1 ? groups[gi + 1].join(' ').length : 0 };
+              } else if (i === 0) {
+                // heading typed directly above its text, with no blank line between
+                const rest = g.slice(1).join(' ').trim().length;
+                const numberedNext = /^\s*\d+[.)]\s/.test(g[1]);
+                const bodyLike = BULLET_RE.test(g[1]) || g.slice(1).some(l => {
+                  const w = l.trim().split(/\s+/).length;
+                  return w >= 6 || (w >= 3 && /[.!?]$/.test(l.trim()));
+                });
+                ctx = { single: !numberedNext && bodyLike && rest > t.length * 1.5, nextLen: rest };
+              } else ctx = { single: false, nextLen: 0 };
+              ctx.first = (gi === 0 && i === 0);
+              const hit = autoLevel(t, ctx, listy);
+              if (hit) { blocks.push({ type: 'h', level: hit.level, kind: hit.kind, text: cleanInline(t.replace(/:$/, '')), src: 'auto' }); continue; }
+            }
+            para.push(cleanInline(raw));
+          }
+          flush();
+        });
+
+        // A document title followed by numbered / "Chapter" sections: title stays H1, sections move one level down.
+        const hs = blocks.filter(b => b.type === 'h');
+        if (hs.length > 1 && hs[0] === blocks[0] && hs[0].src === 'auto' && hs[0].level === 1 && (hs[0].kind === 'title' || hs[0].kind === 'caps') &&
+          hs.slice(1).some(b => b.src === 'auto' && b.level === 1 && (b.kind === 'num' || b.kind === 'kw'))) {
+          hs.slice(1).forEach(b => { if (b.src === 'auto') b.level = Math.min(3, b.level + 1); });
+        }
+        // if every heading was guessed, make the biggest one level 1
+        if (hs.length && hs.every(b => b.src === 'auto')) {
+          const shift = Math.min.apply(null, hs.map(b => b.level)) - 1;
+          if (shift > 0) hs.forEach(b => { b.level -= shift; });
+        }
+        return blocks;
+      }
+
+      /* ============================================================
+         3. LAYOUT  (blocks -> pages of positioned text)
+         ============================================================ */
+      const STYLE = {
+        h1: { mult: 1.8, bold: true, before: 1.3, after: 0.55, lh: 1.25 },
+        h2: { mult: 1.45, bold: true, before: 1.1, after: 0.45, lh: 1.3 },
+        h3: { mult: 1.18, bold: true, before: 0.9, after: 0.3, lh: 1.35 },
+        p: { mult: 1, bold: false, before: 0, after: 0.75, lh: 1.5 },
+        bullet: { mult: 1, bold: false, before: 0, after: 0.3, lh: 1.5, indent: 18 }
+      };
+      const styleOf = b => STYLE[b.type === 'h' ? 'h' + b.level : b.type];
+
+      function layoutBlocks(blocks, cfg) {
+        const dims = pageDims(cfg.size, cfg.orient);
+        const base = cfg.font, margin = 56, maxW = dims.w - margin * 2, bottom = dims.h - margin;
+        const pages = []; let page = null, y = 0, prevAfter = 0;
+        const newPage = () => {
+          page = { id: uid(), items: [], dots: [], pageW: dims.w, pageH: dims.h };
+          pages.push(page); y = margin; prevAfter = 0;
+        };
+        newPage();
+
+        blocks.forEach(b => {
+          const st = styleOf(b);
+          const size = base * st.mult, lh = size * st.lh, indent = st.indent || 0;
+          const lines = wrapText(b.text, size, maxW - indent, st.bold);
+          const isH = b.type === 'h';
+          let gap = (y === margin) ? 0 : Math.max(prevAfter, st.before * base);
+          const need = isH ? lines.length * lh + base * 2.25 : lh;      // keep a heading together with the text after it
+          if (y > margin && y + gap + need > bottom) { newPage(); gap = 0; }
+          y += gap;
+          lines.forEach((line, li) => {
+            if (y + lh > bottom && y > margin) newPage();
+            if (line) page.items.push({ text: line, x: margin + indent, y: y + size * 0.8, size, bold: st.bold, level: (isH && li === 0) ? b.level : 0, title: b.text });
+            if (b.type === 'bullet' && li === 0) page.dots.push({ x: margin + 5, y: y + size * 0.52, r: size * 0.17 });
+            y += lh;
+          });
+          prevAfter = st.after * base;
         });
         return pages;
       }
 
+      /* ============================================================
+         4. PREVIEW
+         ============================================================ */
       const PREVIEW_W = 320;
       function drawPageThumb(canvas, page) {
         const k = PREVIEW_W / page.pageW;
@@ -227,13 +425,12 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#1a1523';
-        ctx.font = (page.fontSize * k) + 'px Helvetica, Arial, sans-serif';
         ctx.textBaseline = 'alphabetic';
-        for (let i = 0; i < page.lines.length; i++) {
-          const line = page.lines[i]; if (!line) continue;
-          const y = (page.margin + i * page.lineHeight + page.fontSize * 0.8) * k;
-          ctx.fillText(line, page.margin * k, y);
-        }
+        page.items.forEach(it => {
+          ctx.font = (it.bold ? 'bold ' : '') + (it.size * k) + 'px Helvetica, Arial, sans-serif';
+          ctx.fillText(it.text, it.x * k, it.y * k);
+        });
+        page.dots.forEach(d => { ctx.beginPath(); ctx.arc(d.x * k, d.y * k, Math.max(1, d.r * k), 0, Math.PI * 2); ctx.fill(); });
       }
 
       function updatePageNumbers() {
@@ -272,6 +469,63 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         });
       }
 
+      /* ---------- detected-structure summary + manual fixes ---------- */
+      const TYPE_OPTIONS = [['h1', 'Heading'], ['h2', 'Subheading'], ['h3', 'Minor heading'], ['p', 'Paragraph'], ['bullet', 'Bullet']];
+      const typeKey = b => b.type === 'h' ? 'h' + b.level : b.type;
+
+      function updateInfo() {
+        const c = { h1: 0, h2: 0, h3: 0, p: 0, bullet: 0 };
+        state.blocks.forEach(b => { c[typeKey(b)]++; });
+        const info = $('#detectInfo');
+        info.innerHTML = '';
+        if (state.cfg && state.cfg.mode === 'off') return;
+        [['h1', 'Heading', 'Headings'], ['h2', 'Subheading', 'Subheadings'], ['h3', 'Minor heading', 'Minor headings'], ['p', 'Paragraph', 'Paragraphs'], ['bullet', 'Bullet', 'Bullets']].forEach(r => {
+          if (!c[r[0]]) return;
+          const chip = document.createElement('span');
+          chip.className = 'detect-chip';
+          chip.textContent = c[r[0]] + ' ' + (c[r[0]] === 1 ? r[1] : r[2]);
+          info.appendChild(chip);
+        });
+      }
+
+      function renderOutline() {
+        const box = $('#outlineBox'), list = $('#outlineList');
+        list.innerHTML = '';
+        if (!state.cfg || state.cfg.mode === 'off' || !state.blocks.length) { box.hidden = true; return; }
+        box.hidden = false;
+        state.blocks.forEach((b, i) => {
+          const row = document.createElement('div');
+          row.className = 'outline-row';
+          const sel = document.createElement('select');
+          sel.dataset.i = i;
+          TYPE_OPTIONS.forEach(o => { const op = new Option(o[1], o[0]); if (o[0] === typeKey(b)) op.selected = true; sel.add(op); });
+          const tx = document.createElement('div');
+          tx.className = 'outline-text' + (b.type === 'h' ? ' is-h' + b.level : '');
+          tx.textContent = b.text.replace(/\s*\n\s*/g, ' ');
+          tx.title = tx.textContent;
+          row.appendChild(sel); row.appendChild(tx);
+          list.appendChild(row);
+        });
+      }
+
+      $('#outlineList').addEventListener('change', e => {
+        const sel = e.target.closest('select'); if (!sel) return;
+        const b = state.blocks[+sel.dataset.i]; if (!b) return;
+        const v = sel.value;
+        if (v[0] === 'h') { b.type = 'h'; b.level = +v[1]; } else { b.type = v; delete b.level; }
+        const tx = sel.parentNode.querySelector('.outline-text');
+        tx.className = 'outline-text' + (b.type === 'h' ? ' is-h' + b.level : '');
+        relayout();
+        toast('Layout updated');
+      });
+
+      function relayout() {
+        state.pages = layoutBlocks(state.blocks, state.cfg);
+        renderPreview();
+        updateInfo();
+      }
+
+      /* ---------- drag & drop ordering ---------- */
       let dragEl = null;
       function closestCard(grid, x, y) {
         const cards = $$('.page-card', grid).filter(el => el !== dragEl);
@@ -325,11 +579,19 @@ Blank lines create new paragraphs. Long text is automatically split across pages
         });
       }
 
+      /* ============================================================
+         5. GENERATE + PDF
+         ============================================================ */
       function onGenerate() {
         const text = $('#textInput').value;
         if (!text.trim()) { toast('Please write some text first'); $('#textInput').focus(); return; }
-        state.pages = buildTextPages(text, $('#pageSize').value, $('#orientation').value, Number($('#fontSize').value));
-        renderPreview();
+        state.cfg = {
+          size: $('#pageSize').value, orient: $('#orientation').value,
+          font: Number($('#fontSize').value), mode: $('#structure').value
+        };
+        state.blocks = parseBlocks(text, state.cfg.mode);
+        renderOutline();
+        relayout();
         const section = $('#previewSection'); section.hidden = false;
         setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
         toast('Preview ready — arrange your pages!');
@@ -342,16 +604,31 @@ Blank lines create new paragraphs. Long text is automatically split across pages
           unit: 'pt', format: [first.pageW, first.pageH],
           orientation: first.pageW > first.pageH ? 'landscape' : 'portrait', compress: true
         });
-        doc.setFont('helvetica', 'normal');
         state.pages.forEach((page, index) => {
           if (index > 0) doc.addPage([page.pageW, page.pageH], page.pageW > page.pageH ? 'landscape' : 'portrait');
-          doc.setFontSize(page.fontSize);
-          for (let i = 0; i < page.lines.length; i++) {
-            const line = page.lines[i]; if (!line) continue;
-            const y = page.margin + i * page.lineHeight + page.fontSize * 0.8;
-            doc.text(line, page.margin, y);
-          }
+          doc.setTextColor(26, 21, 35);
+          page.items.forEach(it => {
+            doc.setFont('helvetica', it.bold ? 'bold' : 'normal');
+            doc.setFontSize(it.size);
+            doc.text(it.text, it.x, it.y);
+          });
+          doc.setFillColor(26, 21, 35);
+          page.dots.forEach(d => doc.circle(d.x, d.y, d.r, 'F'));
         });
+
+        // headings become PDF bookmarks (shown in the viewer's side panel)
+        try {
+          if (doc.outline) {
+            const stack = [];
+            state.pages.forEach((page, pi) => page.items.forEach(it => {
+              if (!it.level) return;
+              while (stack.length && stack[stack.length - 1].level >= it.level) stack.pop();
+              const parent = stack.length ? stack[stack.length - 1].node : null;
+              const node = doc.outline.add(parent, it.title, { pageNumber: pi + 1 });
+              stack.push({ level: it.level, node: node });
+            }));
+          }
+        } catch (err) { console.warn('Bookmarks skipped:', err); }
         return doc;
       }
 
