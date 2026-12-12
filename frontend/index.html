@@ -106,15 +106,19 @@
             <div class="multi-dropzone" id="workspaceDropzone" tabindex="0" role="button"
               aria-label="Choose or drop multiple files">
               <input id="workspaceFileInput" class="visually-hidden-file-input" type="file" multiple
-                accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.heic,.heif,.doc,.docx,.txt,.rtf,.odt" />
+                accept="application/pdf,image/*,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.heic,.heif,.doc,.docx,.txt,.rtf,.odt" />
               <div class="upload-cloud-icon">↑</div>
               <h2>Drag &amp; drop your files here</h2>
               <p>or <button type="button" class="text-button" id="browseFilesBtn">select files</button> from your device
               </p>
+              <div class="pick-row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 0">
+                <button type="button" class="subtle-btn" id="pickPhotosBtn">🖼️ Choose photos (pick many)</button>
+                <button type="button" class="subtle-btn" id="pickDocsBtn">📄 Choose PDFs / documents</button>
+              </div>
               <div class="supported-file-pills">
                 <span>PDF</span><span>Images</span><span>DOCX</span><span>TXT</span><span>More formats</span>
               </div>
-              <small>Select multiple files of different types in one upload.</small>
+              <small>Select multiple files of different types in one upload — or keep adding more, they stack up in the queue.</small>
             </div>
 
             <div class="selected-files-panel" id="selectedFilesPanel" hidden>

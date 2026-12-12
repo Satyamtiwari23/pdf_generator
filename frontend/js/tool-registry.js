@@ -15,7 +15,7 @@
 
   const tools = [
     { id: "image_section/image-compressor.html",  name: "Image Compressor",     icon: "🗜️", category: "image",     desc: "Reduce image file size.",              accepts: { image: [1, INF] } },
-    { id: "image_section/image-resizer.html",     name: "Image Resizer",        icon: "📐", category: "image",     desc: "Resize to exact dimensions.",          accepts: { image: [1, INF] } },
+    { id: "image_section/image-resizer.html",     name: "Image Resizer",        icon: "📐", category: "image",     desc: "Resize by size, %, social or passport.", accepts: { image: [1, INF] } },
     { id: "image_section/image-to-text.html",     name: "Image to Text (OCR)",  icon: "🔍", category: "image",     desc: "Extract text from images.",            accepts: { image: [1, INF] } },
     { id: "image_section/remove-background.html", name: "Remove Background",    icon: "✂️", category: "image",     desc: "Remove an image background.",          accepts: { image: [1, 1] } },
     { id: "image_section/remove-watermark.html",  name: "Remove Watermark",     icon: "💧", category: "image",     desc: "Remove unwanted marks.",               accepts: { image: [1, 1] } },

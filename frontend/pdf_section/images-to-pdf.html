@@ -12,11 +12,66 @@
     rel="stylesheet">
   <link rel="stylesheet" href="../style.css" />
   <script src="../theme.js"></script>
-  <script src="../auth-guard.js"></script>
+  
   <script src="../js/tool-registry.js"></script>
   <script src="../tool-bridge.js"></script>
   <script src="../js/app-shell.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ===== Pics to PDF — studio layout (uses PDFnest theme variables) ===== */
+    body[data-page="images-to-pdf"] .ip-app [hidden] { display: none !important; }
+    body[data-page="images-to-pdf"] .ip-app { display: grid; grid-template-columns: minmax(310px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    body[data-page="images-to-pdf"] .ip-panel { background: var(--dash-panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    body[data-page="images-to-pdf"] .ip-body { padding: 18px; }
+    body[data-page="images-to-pdf"] .ip-h { margin: 22px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .98rem; font-weight: 800; color: var(--ink); }
+    body[data-page="images-to-pdf"] .ip-h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    body[data-page="images-to-pdf"] .ip-f { margin-bottom: 13px; }
+    body[data-page="images-to-pdf"] .ip-f > label { display: block; margin-bottom: 6px; font-size: .76rem; font-weight: 800; color: var(--muted); }
+    body[data-page="images-to-pdf"] .ip-f select,
+    body[data-page="images-to-pdf"] .ip-f input[type="text"] { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--dash-panel); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; }
+    body[data-page="images-to-pdf"] .ip-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    body[data-page="images-to-pdf"] .ip-range { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; }
+    body[data-page="images-to-pdf"] .ip-range input[type="range"] { width: 100%; accent-color: var(--p-600); }
+    body[data-page="images-to-pdf"] .ip-range output { text-align: right; font-size: .78rem; font-weight: 800; color: var(--accent-text); }
+    body[data-page="images-to-pdf"] .ip-color { width: 100%; height: 42px; padding: 4px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--dash-panel); cursor: pointer; }
+    body[data-page="images-to-pdf"] .ip-check { display: flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+    body[data-page="images-to-pdf"] .ip-check input { width: 17px; height: 17px; accent-color: var(--p-600); }
+    body[data-page="images-to-pdf"] .ip-help { margin-top: 6px; font-size: .72rem; font-weight: 600; color: var(--muted); line-height: 1.45; }
+    body[data-page="images-to-pdf"] .ip-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    body[data-page="images-to-pdf"] .ip-preset { display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--dash-panel-2); color: var(--ink); font: inherit; font-size: .76rem; font-weight: 800; text-align: left; cursor: pointer; transition: all .2s ease; }
+    body[data-page="images-to-pdf"] .ip-preset:hover { background: var(--accent-soft); border-color: var(--p-400); transform: translateY(-1px); }
+    body[data-page="images-to-pdf"] .ip-preset.on { background: var(--accent-soft); border-color: var(--p-600); color: var(--accent-text); }
+    body[data-page="images-to-pdf"] .ip-file-row { display: flex; gap: 8px; align-items: center; }
+    body[data-page="images-to-pdf"] .ip-file-row .btn { flex: none; padding: 9px 12px; font-size: .78rem; }
+    body[data-page="images-to-pdf"] .ip-file-name { flex: 1; min-width: 0; font-size: .74rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body[data-page="images-to-pdf"] .ip-export { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 14px 18px; background: var(--dash-panel); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); z-index: 2; }
+    body[data-page="images-to-pdf"] .ip-export .btn { width: 100%; justify-content: center; }
+    body[data-page="images-to-pdf"] .ip-stats { font-size: .74rem; font-weight: 700; color: var(--muted); text-align: center; }
+
+    /* right side */
+    body[data-page="images-to-pdf"] .ip-stage { display: grid; gap: 18px; min-width: 0; }
+    body[data-page="images-to-pdf"] .ip-stage.dragover .dropzone { border-color: var(--p-400); }
+    body[data-page="images-to-pdf"] .dropzone.compact { padding: 16px; }
+    body[data-page="images-to-pdf"] .dropzone.compact .dz-icon,
+    body[data-page="images-to-pdf"] .dropzone.compact .dz-sub { display: none; }
+    body[data-page="images-to-pdf"] .ip-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    body[data-page="images-to-pdf"] .ip-item { position: relative; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 14px 14px; cursor: grab; }
+    body[data-page="images-to-pdf"] .ip-item.dragging { opacity: .4; }
+    body[data-page="images-to-pdf"] .ip-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    body[data-page="images-to-pdf"] .ip-badge { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: rgba(15, 12, 20, .72); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
+    body[data-page="images-to-pdf"] .ip-btns { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 3px; padding: 5px; background: linear-gradient(transparent, rgba(15, 12, 20, .72)); opacity: 0; transition: opacity .15s ease; }
+    body[data-page="images-to-pdf"] .ip-item:hover .ip-btns,
+    body[data-page="images-to-pdf"] .ip-item:focus-within .ip-btns { opacity: 1; }
+    @media (hover: none) { body[data-page="images-to-pdf"] .ip-btns { opacity: 1; } }
+    body[data-page="images-to-pdf"] .ip-btns button { width: 26px; height: 26px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #1a1523; font-size: .8rem; font-weight: 800; cursor: pointer; }
+    body[data-page="images-to-pdf"] .ip-btns button.danger { background: #fee2e2; color: #b91c1c; }
+    body[data-page="images-to-pdf"] .page-card canvas { outline: 1px solid var(--line); background: #fff; }
+    @media (max-width: 980px) {
+      body[data-page="images-to-pdf"] .ip-app { grid-template-columns: 1fr; }
+      body[data-page="images-to-pdf"] .ip-stage { order: -1; }
+      body[data-page="images-to-pdf"] .ip-export { position: static; }
+    }
+  </style>
 </head>
 
 <body class="has-custom-cursor" data-page="images-to-pdf">
@@ -81,67 +136,146 @@
       <!-- TOOL CONTENT -->
       <main class="workspace-content">
 
-
         <div class="page-heading">
           <span class="workspace-kicker">PDF TOOL</span>
           <h1>Turn <span class="grad">photos into a PDF</span></h1>
-          <p>Drop your images, arrange them, and export a clean PDF — one page per photo.</p>
+          <p>Edge-to-edge pages with no white borders, 1–9 photos per page, and backgrounds with colour, gradient, your own image or a blurred copy of the photo.</p>
         </div>
-<section class="card">
-      <div class="field">
-        <label>Your images</label>
-        <div class="dropzone" id="dropzone" tabindex="0" role="button">
-          <div class="dz-icon">⬆</div>
-          <div class="dz-title">Drag &amp; drop images here</div>
-          <div class="dz-sub">or <span class="link">browse files</span> · PNG, JPG, WEBP</div>
-        </div>
-        <input type="file" id="fileInput" accept="image/*" multiple hidden />
-      </div>
-      <div class="upload-list" id="uploadList"></div>
 
-      <div class="options">
-        <div class="field">
-          <label for="pageSize">Page size</label>
-          <select id="pageSize">
-            <option value="a4">A4 — 210 × 297 mm</option>
-            <option value="letter">Letter — 8.5 × 11 in</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="orientation">Default orientation</label>
-          <select id="orientation">
-            <option value="portrait">Portrait</option>
-            <option value="landscape">Landscape</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Smart layout</label>
-          <label class="check" for="autoOrient">
-            <input type="checkbox" id="autoOrient" checked />
-            <span>Match page orientation to each image</span>
-          </label>
-        </div>
-      </div>
+        <div class="ip-app">
 
-      <div class="actions">
-        <button class="btn btn-primary" id="generateBtn">✨ Generate PDF preview</button>
-      </div>
-    </section>
+          <!-- ================= SETTINGS ================= -->
+          <aside class="ip-panel" id="ipPanel">
+            <div class="ip-body">
 
-    <section id="previewSection" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Preview &amp; arrange <span class="count" id="pageCount">0 pages</span></h2>
-          <p>Drag cards to reorder — or use the ↑ ↓ buttons.</p>
+              <h3 class="ip-h">Quick styles</h3>
+              <div class="ip-presets" id="ipPresets">
+                <button type="button" class="ip-preset" data-preset="full">🖼️ Full page, no border</button>
+                <button type="button" class="ip-preset" data-preset="match">📐 Page = image size</button>
+                <button type="button" class="ip-preset" data-preset="whole">🧩 Fit whole image</button>
+                <button type="button" class="ip-preset" data-preset="margin">🗂️ With margin</button>
+                <button type="button" class="ip-preset" data-preset="two">◫ 2 per page</button>
+                <button type="button" class="ip-preset" data-preset="four">▦ 4 per page</button>
+                <button type="button" class="ip-preset" data-preset="blur" style="grid-column:1/-1">✨ Photo on blurred background</button>
+              </div>
+
+              <h3 class="ip-h">Page</h3>
+              <div class="ip-2">
+                <div class="ip-f"><label for="pageSize">Page size</label>
+                  <select id="pageSize">
+                    <option value="a4" selected>A4</option>
+                    <option value="a3">A3</option>
+                    <option value="a5">A5</option>
+                    <option value="letter">Letter</option>
+                    <option value="legal">Legal</option>
+                    <option value="image">Same as image</option>
+                  </select></div>
+                <div class="ip-f"><label for="orientation">Orientation</label>
+                  <select id="orientation">
+                    <option value="auto" selected>Auto</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select></div>
+              </div>
+              <div class="ip-help" id="sizeNote" hidden style="margin:-6px 0 12px">“Same as image” makes each page the exact shape of its photo, so nothing is cropped and nothing is left blank. (Needs 1 photo per page.)</div>
+              <div class="ip-f"><label for="perPage">Photos per page</label>
+                <select id="perPage">
+                  <option value="1" selected>1 — one photo per page</option>
+                  <option value="2">2 per page</option>
+                  <option value="4">4 per page (2 × 2)</option>
+                  <option value="6">6 per page</option>
+                  <option value="9">9 per page (3 × 3)</option>
+                </select></div>
+
+              <h3 class="ip-h">Photo fit</h3>
+              <div class="ip-f"><label for="fit">How the photo fills its space</label>
+                <select id="fit">
+                  <option value="smart" selected>Smart — fill when shapes match, else fit</option>
+                  <option value="cover">Fill — cover everything, crop the edges</option>
+                  <option value="contain">Fit — show the whole photo</option>
+                  <option value="stretch">Stretch — exact size (may distort)</option>
+                </select></div>
+              <div class="ip-f" id="focusRow"><label for="focus">Crop position (when cropping)</label>
+                <select id="focus">
+                  <option value="center" selected>Center</option><option value="top">Top</option>
+                  <option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option>
+                </select></div>
+              <div class="ip-f"><label for="margin">Page margin</label>
+                <div class="ip-range"><input type="range" id="margin" min="0" max="40" step="1" value="0" /><output id="marginOut">0 mm</output></div></div>
+              <div class="ip-f" id="gapRow" hidden><label for="gap">Gap between photos</label>
+                <div class="ip-range"><input type="range" id="gap" min="0" max="30" step="1" value="6" /><output id="gapOut">6 mm</output></div></div>
+              <div class="ip-f"><label for="radius">Rounded corners</label>
+                <div class="ip-range"><input type="range" id="radius" min="0" max="25" step="1" value="0" /><output id="radiusOut">0 mm</output></div></div>
+              <div class="ip-f"><label class="ip-check"><input type="checkbox" id="shadow" /> Soft shadow behind photos</label></div>
+
+              <h3 class="ip-h">Background</h3>
+              <div class="ip-f"><label for="bgMode">Background style</label>
+                <select id="bgMode">
+                  <option value="none" selected>White (none)</option>
+                  <option value="color">Solid colour</option>
+                  <option value="gradient">Gradient</option>
+                  <option value="image">My own image</option>
+                  <option value="photo">Blurred copy of the photo</option>
+                </select></div>
+              <div class="ip-2" id="bgColorRow" hidden>
+                <div class="ip-f"><label for="bgColor">Colour</label><input type="color" id="bgColor" class="ip-color" value="#ede9fe" /></div>
+                <div class="ip-f" id="bgColor2Row" hidden><label for="bgColor2">Colour 2</label><input type="color" id="bgColor2" class="ip-color" value="#c4b5fd" /></div>
+              </div>
+              <div class="ip-f" id="bgAngleRow" hidden><label for="bgAngle">Gradient angle</label>
+                <div class="ip-range"><input type="range" id="bgAngle" min="0" max="360" step="5" value="135" /><output id="bgAngleOut">135°</output></div></div>
+              <div class="ip-f" id="bgFileRow" hidden><label>Background image</label>
+                <div class="ip-file-row">
+                  <button type="button" class="btn btn-ghost" id="bgPick">📂 Choose image</button>
+                  <span class="ip-file-name" id="bgName">No image chosen</span>
+                </div>
+                <input type="file" id="bgFile" accept="image/*" hidden /></div>
+              <div class="ip-f" id="bgBlurRow" hidden><label for="bgBlur">Blur</label>
+                <div class="ip-range"><input type="range" id="bgBlur" min="0" max="100" step="1" value="60" /><output id="bgBlurOut">60</output></div></div>
+              <div class="ip-f" id="bgOpacityRow" hidden><label for="bgOpacity">Background opacity</label>
+                <div class="ip-range"><input type="range" id="bgOpacity" min="0" max="100" step="1" value="100" /><output id="bgOpacityOut">100%</output></div></div>
+
+              <h3 class="ip-h">Output</h3>
+              <div class="ip-f"><label for="quality">Quality</label>
+                <select id="quality">
+                  <option value="small">Small file — 120 DPI</option>
+                  <option value="balanced" selected>Balanced — 200 DPI</option>
+                  <option value="best">Best — 300 DPI</option>
+                </select></div>
+            </div>
+
+            <div class="ip-export">
+              <button class="btn btn-primary" id="downloadBtn" type="button" disabled>⬇ Download PDF</button>
+              <div class="ip-stats" id="ipStats">Add photos to begin</div>
+            </div>
+          </aside>
+
+          <!-- ================= PHOTOS + PREVIEW ================= -->
+          <section class="ip-stage" id="ipStage">
+            <div>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <div class="dz-icon">⬆</div>
+                <div class="dz-title">Drag &amp; drop images here</div>
+                <div class="dz-sub">or <span class="link">browse files</span> · PNG, JPG, WEBP · pick as many as you like</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" multiple hidden />
+            </div>
+
+            <div class="ip-list" id="ipList"></div>
+
+            <div id="previewSection" hidden>
+              <div class="section-head">
+                <div>
+                  <h2>Live preview <span class="count" id="pageCount">0 pages</span></h2>
+                  <p>This is exactly what the PDF will look like. Drag cards (or use ↑ ↓) to reorder pages.</p>
+                </div>
+                <button class="btn btn-primary" id="downloadBtnTop" type="button">⬇ Download PDF</button>
+              </div>
+              <div class="page-grid" id="pageGrid"></div>
+              <div class="preview-foot"></div>
+            </div>
+          </section>
         </div>
-        <button class="btn btn-primary" id="downloadBtnTop">⬇ Download PDF</button>
-      </div>
-      <div class="page-grid" id="pageGrid"></div>
-      <div class="preview-foot">
-        <button class="btn btn-primary" id="downloadBtn">⬇ Download final PDF</button>
-      </div>
-    </section>
-  </main>
+      </main>
 
       <footer class="site-footer">Built with jsPDF · Your files never leave your device.</footer>
     </div>
@@ -156,333 +290,494 @@
       const $$ = (s, c = document) => Array.prototype.slice.call(c.querySelectorAll(s));
       const uid = () => Math.random().toString(36).slice(2, 9);
 
-      const PAGE_SIZES = { a4: { w: 595.28, h: 841.89 }, letter: { w: 612, h: 792 } };
-      function pageDims(k, o) {
-        const s = PAGE_SIZES[k] || PAGE_SIZES.a4;
-        return o === 'landscape' ? { w: s.h, h: s.w } : { w: s.w, h: s.h };
-      }
+      const MM = 72 / 25.4;
+      const SIZES = { a4: [595.28, 841.89], a3: [841.89, 1190.55], a5: [419.53, 595.28], letter: [612, 792], legal: [612, 1008] };
+      const FOCUS = { center: [.5, .5], top: [.5, 0], bottom: [.5, 1], left: [0, .5], right: [1, .5] };
+      const QUAL = { small: { dpi: 120, q: .8 }, balanced: { dpi: 200, q: .9 }, best: { dpi: 300, q: .95 } };
+      const SMART_TOLERANCE = 0.06;          // fill the page if at most 6% would be cropped
+      const PREVIEW_W = 320;
+      const MAX_CANVAS_PX = 16000000;        // keeps iPhone / Android browsers safe
+
+      const S = { uploads: [], pages: [], bgImg: null };
 
       let toastTimer = null;
       function toast(m) {
         const el = $('#toast'); el.textContent = m; el.classList.add('show');
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
-      const state = { pages: [], uploads: [] };
-      const imgCache = new Map();
-
-      function readFileAsDataURL(file) {
-        return new Promise((res, rej) => {
-          const fr = new FileReader();
-          fr.onload = () => res(fr.result);
-          fr.onerror = () => rej(fr.error);
-          fr.readAsDataURL(file);
-        });
-      }
-      function loadImage(src) {
-        return new Promise((res, rej) => {
-          const cached = imgCache.get(src);
-          if (cached && cached.complete && cached.naturalWidth) return res(cached);
-          const img = new Image();
-          img.onload = () => { imgCache.set(src, img); res(img); };
-          img.onerror = () => rej(new Error('Image failed to load'));
-          img.src = src;
-        });
+      /* ============================================================
+         SETTINGS
+         ============================================================ */
+      function cfg() {
+        const n = id => parseFloat($('#' + id).value) || 0;
+        return {
+          size: $('#pageSize').value, orient: $('#orientation').value, per: +$('#perPage').value,
+          fit: $('#fit').value, focus: $('#focus').value,
+          margin: n('margin') * MM, gap: n('gap') * MM, radius: n('radius') * MM, shadow: $('#shadow').checked,
+          bgMode: $('#bgMode').value, bgColor: $('#bgColor').value, bgColor2: $('#bgColor2').value,
+          bgAngle: n('bgAngle'), bgBlur: n('bgBlur'), bgOpacity: n('bgOpacity') / 100,
+          quality: $('#quality').value
+        };
       }
 
-      async function normalizeImage(dataUrl, mime) {
-        if (mime === 'image/png') return { dataUrl, format: 'PNG' };
-        if (mime === 'image/jpeg') return { dataUrl, format: 'JPEG' };
-        const img = await loadImage(dataUrl);
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0);
-        return { dataUrl: c.toDataURL('image/jpeg', 0.92), format: 'JPEG' };
+      function syncUI() {
+        const c = cfg();
+        $('#marginOut').textContent = $('#margin').value + ' mm';
+        $('#gapOut').textContent = $('#gap').value + ' mm';
+        $('#radiusOut').textContent = $('#radius').value + ' mm';
+        $('#bgAngleOut').textContent = $('#bgAngle').value + '°';
+        $('#bgBlurOut').textContent = $('#bgBlur').value;
+        $('#bgOpacityOut').textContent = $('#bgOpacity').value + '%';
+        $('#gapRow').hidden = c.per === 1;
+        $('#focusRow').hidden = !(c.fit === 'cover' || c.fit === 'smart');
+        $('#sizeNote').hidden = c.size !== 'image';
+        const m = c.bgMode;
+        $('#bgColorRow').hidden = !(m === 'color' || m === 'gradient');
+        $('#bgColor2Row').hidden = m !== 'gradient';
+        $('#bgAngleRow').hidden = m !== 'gradient';
+        $('#bgFileRow').hidden = m !== 'image';
+        $('#bgBlurRow').hidden = !(m === 'image' || m === 'photo');
+        $('#bgOpacityRow').hidden = m === 'none';
       }
 
-      async function addFiles(fileList) {
-        const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
-        if (!files.length) { toast('Please choose image files'); return; }
-        for (const file of files) {
-          try {
-            const raw = await readFileAsDataURL(file);
-            const norm = await normalizeImage(raw, file.type);
-            const img = await loadImage(norm.dataUrl);
-            state.uploads.push({
-              id: uid(), name: file.name,
-              dataUrl: norm.dataUrl, format: norm.format,
-              width: img.naturalWidth, height: img.naturalHeight
-            });
-          } catch (err) { console.error(err); toast('Could not read "' + file.name + '"'); }
+      /* ============================================================
+         PAGE GEOMETRY
+         ============================================================ */
+      const eff = u => (u.rot % 2) ? { w: u.h, h: u.w } : { w: u.w, h: u.h };
+
+      function pageDims(c, first) {
+        if (c.size === 'image' && c.per === 1 && first) {
+          const e = eff(first), k = 841.89 / Math.max(e.w, e.h);
+          return { w: e.w * k, h: e.h * k };
         }
-        renderUploads();
+        const s = SIZES[c.size === 'image' ? 'a4' : c.size];
+        let o = c.orient;
+        if (o === 'auto') o = (c.per === 1 && first && eff(first).w > eff(first).h) ? 'landscape' : 'portrait';
+        return o === 'landscape' ? { w: s[1], h: s[0] } : { w: s[0], h: s[1] };
       }
 
+      function cellsFor(W, H, c) {
+        const land = W > H;
+        let cols = 1, rows = 1;
+        if (c.per === 2) { cols = land ? 2 : 1; rows = land ? 1 : 2; }
+        else if (c.per === 4) { cols = 2; rows = 2; }
+        else if (c.per === 6) { cols = land ? 3 : 2; rows = land ? 2 : 3; }
+        else if (c.per === 9) { cols = 3; rows = 3; }
+        const m = Math.min(c.margin, Math.min(W, H) / 2 - 20);
+        const g = c.per > 1 ? c.gap : 0;
+        const cw = Math.max(10, (W - 2 * m - (cols - 1) * g) / cols);
+        const ch = Math.max(10, (H - 2 * m - (rows - 1) * g) / rows);
+        const cells = [];
+        for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) cells.push({ x: m + q * (cw + g), y: m + r * (ch + g), w: cw, h: ch });
+        return cells;
+      }
 
-      
+      function chunk(arr, n) { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
 
-
-
-      function renderUploads() {
-        const list = $('#uploadList'); list.innerHTML = '';
-        state.uploads.forEach(u => {
-          const item = document.createElement('div');
-          item.className = 'upload-item';
-          item.innerHTML = '<img src="' + u.dataUrl + '" alt="" /><button type="button" data-id="' + u.id + '" aria-label="Remove">✕</button>';
-          list.appendChild(item);
+      function buildPages() {
+        const c = cfg();
+        S.pages = chunk(S.uploads, c.per).map(items => {
+          const d = pageDims(c, items[0]);
+          return { key: items[0].id, items: items, W: d.w, H: d.h };
         });
       }
 
-      function buildImagePages(images, sizeKey, orientation, autoOrient) {
-        const margin = 24; const pages = [];
-        images.forEach(im => {
-          const orient = autoOrient ? (im.width >= im.height ? 'landscape' : 'portrait') : orientation;
-          const dims = pageDims(sizeKey, orient);
-          const availW = dims.w - margin * 2, availH = dims.h - margin * 2;
-          const scale = Math.min(availW / im.width, availH / im.height);
-          const dw = im.width * scale, dh = im.height * scale;
-          pages.push({
-            id: uid(), dataUrl: im.dataUrl, format: im.format,
-            pageW: dims.w, pageH: dims.h,
-            x: (dims.w - dw) / 2, y: (dims.h - dh) / 2, dw, dh
-          });
+      /* ============================================================
+         DRAWING  (the SAME code draws the preview and the final PDF)
+         ============================================================ */
+      function rr(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (r <= 0) { ctx.rect(x, y, w, h); return; }
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // cover-fit an (optionally rotated) source into a rectangle
+      function drawCoverRot(ctx, src, sw, sh, rot, x, y, w, h) {
+        const ew = (rot % 2) ? sh : sw, eh = (rot % 2) ? sw : sh;
+        const s = Math.max(w / ew, h / eh), dw = ew * s, dh = eh * s;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot * Math.PI / 2);
+        const pw = (rot % 2) ? dh : dw, ph = (rot % 2) ? dw : dh;
+        ctx.drawImage(src, -pw / 2, -ph / 2, pw, ph);
+        ctx.restore();
+      }
+
+      // blur by shrinking hard and growing back in steps (works in every browser)
+      function blurCover(ctx, src, sw, sh, rot, W, H, amt, k) {
+        if (amt <= 0) { drawCoverRot(ctx, src, sw, sh, rot, 0, 0, W, H); return; }
+        const tw = Math.max(1, Math.round(W * k)), th = Math.max(1, Math.round(H * k));
+        const f = 1 + amt * 0.35;
+        let cur = document.createElement('canvas');
+        cur.width = Math.max(8, Math.round(tw / f)); cur.height = Math.max(8, Math.round(th / f));
+        const cx = cur.getContext('2d'); cx.imageSmoothingQuality = 'high';
+        drawCoverRot(cx, src, sw, sh, rot, 0, 0, cur.width, cur.height);
+        while (cur.width < tw) {
+          const n = document.createElement('canvas');
+          n.width = Math.min(tw, cur.width * 2); n.height = Math.min(th, cur.height * 2);
+          const nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high';
+          nx.drawImage(cur, 0, 0, n.width, n.height); cur = n;
+        }
+        ctx.drawImage(cur, 0, 0, W, H);
+      }
+
+      function drawBackground(ctx, page, c, k) {
+        const W = page.W, H = page.H;
+        if (c.bgMode === 'none') return;
+        ctx.save();
+        ctx.globalAlpha = c.bgOpacity;
+        if (c.bgMode === 'color') {
+          ctx.fillStyle = c.bgColor; ctx.fillRect(0, 0, W, H);
+        } else if (c.bgMode === 'gradient') {
+          const a = c.bgAngle * Math.PI / 180, len = Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a));
+          const dx = Math.sin(a) * len / 2, dy = -Math.cos(a) * len / 2;
+          const g = ctx.createLinearGradient(W / 2 - dx, H / 2 - dy, W / 2 + dx, H / 2 + dy);
+          g.addColorStop(0, c.bgColor); g.addColorStop(1, c.bgColor2);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        } else if (c.bgMode === 'image' && S.bgImg) {
+          blurCover(ctx, S.bgImg, S.bgImg.naturalWidth, S.bgImg.naturalHeight, 0, W, H, c.bgBlur, k);
+        } else if (c.bgMode === 'photo' && page.items[0]) {
+          const u = page.items[0];
+          blurCover(ctx, u.proxy, u.w, u.h, u.rot, W, H, c.bgBlur, k);
+        }
+        ctx.restore();
+      }
+
+      function drawCell(ctx, k, u, cell, c, exp) {
+        const e = eff(u), src = exp ? u.img : u.proxy;
+        let mode = c.fit;
+        if (mode === 'smart') {
+          const a = e.w / e.h, b = cell.w / cell.h;
+          mode = (1 - Math.min(a / b, b / a)) <= SMART_TOLERANCE ? 'cover' : 'contain';
+        }
+        let dw, dh, dr, ox = 0, oy = 0;
+        if (mode === 'stretch') { dw = cell.w; dh = cell.h; dr = { x: cell.x, y: cell.y, w: cell.w, h: cell.h }; }
+        else {
+          const s = (mode === 'cover' ? Math.max : Math.min)(cell.w / e.w, cell.h / e.h);
+          dw = e.w * s; dh = e.h * s;
+          if (mode === 'cover') {
+            const f = FOCUS[c.focus] || FOCUS.center;
+            ox = (dw - cell.w) * (0.5 - f[0]); oy = (dh - cell.h) * (0.5 - f[1]);
+            dr = { x: cell.x, y: cell.y, w: cell.w, h: cell.h };
+          } else dr = { x: cell.x + (cell.w - dw) / 2, y: cell.y + (cell.h - dh) / 2, w: dw, h: dh };
+        }
+        const r = Math.max(0, Math.min(c.radius, dr.w / 2, dr.h / 2));
+        ctx.save();
+        if (c.shadow) {
+          ctx.shadowColor = 'rgba(0,0,0,.30)'; ctx.shadowBlur = 16 * k; ctx.shadowOffsetY = 4 * k;
+          ctx.fillStyle = '#ffffff'; rr(ctx, dr.x, dr.y, dr.w, dr.h, r); ctx.fill();
+          ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        }
+        rr(ctx, dr.x, dr.y, dr.w, dr.h, r); ctx.clip();
+        ctx.translate(dr.x + dr.w / 2 + ox, dr.y + dr.h / 2 + oy);
+        ctx.rotate(u.rot * Math.PI / 2);
+        const pw = (u.rot % 2) ? dh : dw, ph = (u.rot % 2) ? dw : dh;
+        ctx.drawImage(src, -pw / 2, -ph / 2, pw, ph);
+        ctx.restore();
+      }
+
+      function drawPage(cv, page, k, exp, c) {
+        cv.width = Math.max(1, Math.round(page.W * k)); cv.height = Math.max(1, Math.round(page.H * k));
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        drawBackground(ctx, page, c, k);
+        const cells = cellsFor(page.W, page.H, c);
+        page.items.forEach((u, i) => { if (cells[i]) drawCell(ctx, k, u, cells[i], c, exp); });
+      }
+
+      /* ============================================================
+         ADDING / MANAGING PHOTOS
+         ============================================================ */
+      function loadImg(url) {
+        return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('load')); i.src = url; });
+      }
+      function shrink(src, max) {
+        const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+        const k = Math.min(1, max / Math.max(sw, sh));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+        return c;
+      }
+      function makeThumb(u) {
+        const c = document.createElement('canvas'), e = eff(u), k = 200 / Math.max(e.w, e.h);
+        c.width = Math.max(1, Math.round(e.w * k)); c.height = Math.max(1, Math.round(e.h * k));
+        const x = c.getContext('2d');
+        x.translate(c.width / 2, c.height / 2); x.rotate(u.rot * Math.PI / 2);
+        const pw = (u.rot % 2) ? c.height : c.width, ph = (u.rot % 2) ? c.width : c.height;
+        x.drawImage(u.proxy, -pw / 2, -ph / 2, pw, ph);
+        u.thumb = c.toDataURL('image/jpeg', .78);
+      }
+
+      async function addFiles(list) {
+        const files = Array.from(list).filter(f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name));
+        if (!files.length) { toast('Please choose image files'); return; }
+        let ok = 0; const bad = [];
+        for (const f of files) {
+          const url = URL.createObjectURL(f);
+          try {
+            const img = await loadImg(url);
+            if (!img.naturalWidth) throw new Error('empty');
+            const u = { id: uid(), name: f.name, url, img, w: img.naturalWidth, h: img.naturalHeight, rot: 0, proxy: shrink(img, 1000) };
+            makeThumb(u); S.uploads.push(u); ok++;
+          } catch (err) { URL.revokeObjectURL(url); bad.push(f.name); }
+        }
+        if (bad.length) toast('Could not read: ' + bad.slice(0, 2).join(', ') + (bad.length > 2 ? ' +' + (bad.length - 2) : ''));
+        else if (ok > 1) toast(ok + ' images added');
+        refresh();
+      }
+
+      function renderList() {
+        const list = $('#ipList'); list.innerHTML = '';
+        S.uploads.forEach((u, i) => {
+          const d = document.createElement('div');
+          d.className = 'ip-item'; d.draggable = true; d.dataset.id = u.id; d.title = u.name;
+          d.innerHTML = '<img alt="" draggable="false"><span class="ip-badge">' + (i + 1) + '</span>' +
+            '<div class="ip-btns">' +
+            '<button type="button" data-a="left" aria-label="Move earlier">‹</button>' +
+            '<button type="button" data-a="rot" aria-label="Rotate">↻</button>' +
+            '<button type="button" data-a="right" aria-label="Move later">›</button>' +
+            '<button type="button" data-a="del" class="danger" aria-label="Remove">✕</button></div>';
+          d.querySelector('img').src = u.thumb;
+          list.appendChild(d);
         });
-        return pages;
       }
 
-      const PREVIEW_W = 320;
-      function drawPageThumb(canvas, page) {
-        const k = PREVIEW_W / page.pageW;
-        canvas.width = PREVIEW_W;
-        canvas.height = Math.round(page.pageH * k);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const img = imgCache.get(page.dataUrl);
-        if (img && img.complete && img.naturalWidth)
-          ctx.drawImage(img, page.x * k, page.y * k, page.dw * k, page.dh * k);
+      function move(id, dir) {
+        const i = S.uploads.findIndex(u => u.id === id), j = i + dir;
+        if (i < 0 || j < 0 || j >= S.uploads.length) return;
+        const t = S.uploads[i]; S.uploads[i] = S.uploads[j]; S.uploads[j] = t; refresh();
       }
+      function rotateUpload(u) { u.rot = (u.rot + 1) % 4; makeThumb(u); }
 
-      function updatePageNumbers() {
-        const cards = $$('.page-card', $('#pageGrid'));
-        cards.forEach((card, i) => {
+      $('#ipList').addEventListener('click', e => {
+        const b = e.target.closest('button[data-a]'); if (!b) return;
+        const id = b.closest('.ip-item').dataset.id, u = S.uploads.find(x => x.id === id); if (!u) return;
+        const a = b.dataset.a;
+        if (a === 'del') { S.uploads = S.uploads.filter(x => x !== u); URL.revokeObjectURL(u.url); refresh(); }
+        else if (a === 'rot') { rotateUpload(u); refresh(); }
+        else if (a === 'left') move(id, -1);
+        else if (a === 'right') move(id, 1);
+      });
+
+      /* ============================================================
+         PREVIEW
+         ============================================================ */
+      function updateNumbers() {
+        $$('.page-card', $('#pageGrid')).forEach((card, i) => {
           card.querySelector('.page-num').textContent = i + 1;
-          const up = card.querySelector('[data-act="up"]');
-          const down = card.querySelector('[data-act="down"]');
-          if (up) up.disabled = (i === 0);
-          if (down) down.disabled = (i === cards.length - 1);
+          card.querySelector('[data-act="up"]').disabled = (i === 0);
+          card.querySelector('[data-act="down"]').disabled = (i === S.pages.length - 1);
         });
-        $('#pageCount').textContent = state.pages.length + (state.pages.length === 1 ? ' page' : ' pages');
       }
 
       function renderPreview() {
-        const grid = $('#pageGrid'); const section = $('#previewSection');
+        const grid = $('#pageGrid'), section = $('#previewSection');
         grid.innerHTML = '';
-        if (!state.pages.length) { section.hidden = true; return; }
+        if (!S.pages.length) { section.hidden = true; return; }
         section.hidden = false;
-        $('#pageCount').textContent = state.pages.length + (state.pages.length === 1 ? ' page' : ' pages');
-        state.pages.forEach((page, i) => {
+        const c = cfg();
+        $('#pageCount').textContent = S.pages.length + (S.pages.length === 1 ? ' page' : ' pages');
+        S.pages.forEach((page, i) => {
           const card = document.createElement('div');
-          card.className = 'page-card';
-          card.draggable = true;
-          card.dataset.id = page.id;
+          card.className = 'page-card'; card.draggable = true; card.dataset.id = page.key;
           card.innerHTML =
-            '<span class="page-num">' + (i + 1) + '</span>' +
-            '<canvas></canvas>' +
+            '<span class="page-num">' + (i + 1) + '</span><canvas></canvas>' +
             '<div class="page-tools">' +
             '<button class="tool" data-act="up" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-            '<button class="tool" data-act="down" aria-label="Move down"' + (i === state.pages.length - 1 ? ' disabled' : '') + '>↓</button>' +
-            '<button class="tool danger" data-act="del" aria-label="Remove">✕</button>' +
-            '</div>';
+            '<button class="tool" data-act="down" aria-label="Move down"' + (i === S.pages.length - 1 ? ' disabled' : '') + '>↓</button>' +
+            '<button class="tool" data-act="rot" aria-label="Rotate photo">↻</button>' +
+            '<button class="tool danger" data-act="del" aria-label="Remove">✕</button></div>';
           grid.appendChild(card);
-          drawPageThumb(card.querySelector('canvas'), page);
+          drawPage(card.querySelector('canvas'), page, PREVIEW_W / page.W, false, c);
         });
       }
 
-      let dragEl = null;
-      function closestCard(grid, x, y) {
-        const cards = $$('.page-card', grid).filter(el => el !== dragEl);
-        let best = null, bestDist = Infinity, before = true;
-        cards.forEach(el => {
-          const r = el.getBoundingClientRect();
-          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const d = Math.hypot(x - cx, y - cy);
-          if (d < bestDist) { bestDist = d; best = el; before = x < cx; }
-        });
-        return { el: best, before };
-      }
-      function syncOrderFromDom() {
-        const ids = $$('.page-card', $('#pageGrid')).map(c => c.dataset.id);
-        const map = new Map(state.pages.map(p => [p.id, p]));
-        state.pages = ids.map(id => map.get(id)).filter(Boolean);
-        updatePageNumbers();
-      }
-      function initDragDrop() {
-        const grid = $('#pageGrid');
-        grid.addEventListener('dragstart', e => {
-          const card = e.target.closest('.page-card'); if (!card) return;
-          dragEl = card; card.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-          try { e.dataTransfer.setData('text/plain', card.dataset.id); } catch (_) { }
-        });
-        grid.addEventListener('dragend', () => {
-          if (!dragEl) return; dragEl.classList.remove('dragging'); dragEl = null; syncOrderFromDom();
-        });
-        grid.addEventListener('dragover', e => {
-          if (!dragEl) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-          const target = closestCard(grid, e.clientX, e.clientY);
-          if (!target.el) { grid.appendChild(dragEl); return; }
-          if (target.el === dragEl) return;
-          if (target.before) grid.insertBefore(dragEl, target.el);
-          else grid.insertBefore(dragEl, target.el.nextSibling);
-        });
-        grid.addEventListener('drop', e => e.preventDefault());
-        grid.addEventListener('click', e => {
-          const btn = e.target.closest('[data-act]'); if (!btn) return;
-          const card = btn.closest('.page-card');
-          const idx = state.pages.findIndex(p => p.id === card.dataset.id); if (idx < 0) return;
-          const act = btn.dataset.act;
-          if (act === 'del') state.pages.splice(idx, 1);
-          else if (act === 'up' && idx > 0) { const m = state.pages.splice(idx, 1)[0]; state.pages.splice(idx - 1, 0, m); }
-          else if (act === 'down' && idx < state.pages.length - 1) { const m = state.pages.splice(idx, 1)[0]; state.pages.splice(idx + 1, 0, m); }
-          renderPreview();
-        });
+      function updateStats() {
+        const c = cfg(), n = S.uploads.length;
+        $('#downloadBtn').disabled = !n;
+        $('#dropzone').classList.toggle('compact', n > 0);
+        $('#ipStats').textContent = n
+          ? n + (n === 1 ? ' photo' : ' photos') + ' → ' + S.pages.length + (S.pages.length === 1 ? ' page' : ' pages') + ' · ' + (c.size === 'image' && c.per === 1 ? 'page = image size' : c.size.toUpperCase()) + ' · ' + c.per + ' per page'
+          : 'Add photos to begin';
       }
 
-      async function preloadPageImages() {
-        const urls = Array.from(new Set(state.pages.map(p => p.dataUrl)));
-        await Promise.all(urls.map(u => loadImage(u).catch(() => null)));
-      }
+      function refresh() { renderList(); buildPages(); renderPreview(); updateStats(); }
+      let rebuildTimer = null;
+      function schedule() { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(() => { buildPages(); renderPreview(); updateStats(); }, 90); }
 
-      async function onGenerate() {
-        if (!state.uploads.length) { toast('Please add at least one image'); return; }
-        const btn = $('#generateBtn');
-        btn.disabled = true; btn.textContent = 'Preparing…';
-        state.pages = buildImagePages(state.uploads, $('#pageSize').value,
-          $('#orientation').value, $('#autoOrient').checked);
-        await preloadPageImages();
-        btn.disabled = false; btn.textContent = '✨ Generate PDF preview';
-        renderPreview();
-        const section = $('#previewSection'); section.hidden = false;
-        setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
-        toast('Preview ready — arrange your pages!');
+      /* ---------- page-level actions (a page = a group of photos) ---------- */
+      function reorderChunks(keys) {
+        const c = cfg(), map = new Map(chunk(S.uploads, c.per).map(g => [g[0].id, g]));
+        S.uploads = keys.map(k => map.get(k)).filter(Boolean).reduce((a, g) => a.concat(g), []);
+        refresh();
       }
+      $('#pageGrid').addEventListener('click', e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const key = b.closest('.page-card').dataset.id, idx = S.pages.findIndex(p => p.key === key); if (idx < 0) return;
+        const page = S.pages[idx], act = b.dataset.act;
+        if (act === 'del') { page.items.forEach(u => URL.revokeObjectURL(u.url)); S.uploads = S.uploads.filter(u => page.items.indexOf(u) < 0); refresh(); }
+        else if (act === 'rot') { page.items.forEach(rotateUpload); refresh(); }
+        else {
+          const keys = S.pages.map(p => p.key), j = idx + (act === 'up' ? -1 : 1);
+          if (j < 0 || j >= keys.length) return;
+          const t = keys[idx]; keys[idx] = keys[j]; keys[j] = t; reorderChunks(keys);
+        }
+      });
 
-      function buildPdf() {
-        const jsPDF = window.jspdf.jsPDF;
-        const first = state.pages[0];
-        const doc = new jsPDF({
-          unit: 'pt', format: [first.pageW, first.pageH],
-          orientation: first.pageW > first.pageH ? 'landscape' : 'portrait', compress: true
+      /* ---------- drag & drop sorting (photos strip + page cards) ---------- */
+      function sortable(container, sel, onDone) {
+        let drag = null;
+        container.addEventListener('dragstart', e => {
+          const el = e.target.closest(sel); if (!el) return;
+          drag = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (_) { }
         });
-        state.pages.forEach((page, index) => {
-          if (index > 0) doc.addPage([page.pageW, page.pageH], page.pageW > page.pageH ? 'landscape' : 'portrait');
-          doc.addImage(page.dataUrl, page.format, page.x, page.y, page.dw, page.dh, undefined, 'FAST');
+        container.addEventListener('dragend', () => {
+          if (!drag) return; drag.classList.remove('dragging'); drag = null;
+          onDone($$(sel, container).map(x => x.dataset.id));
         });
+        container.addEventListener('dragover', e => {
+          if (!drag) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+          let best = null, bd = Infinity, before = true;
+          $$(sel, container).filter(x => x !== drag).forEach(el => {
+            const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+            if (d < bd) { bd = d; best = el; before = e.clientX < cx; }
+          });
+          if (!best) return;
+          if (before) container.insertBefore(drag, best); else container.insertBefore(drag, best.nextSibling);
+        });
+        container.addEventListener('drop', e => e.preventDefault());
+      }
+      sortable($('#ipList'), '.ip-item', ids => {
+        const map = new Map(S.uploads.map(u => [u.id, u]));
+        S.uploads = ids.map(i => map.get(i)).filter(Boolean); refresh();
+      });
+      sortable($('#pageGrid'), '.page-card', reorderChunks);
+
+      /* ============================================================
+         BUILD + DOWNLOAD PDF
+         ============================================================ */
+      async function buildPdf(onProg) {
+        const jsPDF = window.jspdf.jsPDF, c = cfg(), q = QUAL[c.quality], first = S.pages[0];
+        const doc = new jsPDF({ unit: 'pt', format: [first.W, first.H], orientation: first.W > first.H ? 'landscape' : 'portrait', compress: true });
+        const cv = document.createElement('canvas');
+        for (let i = 0; i < S.pages.length; i++) {
+          const p = S.pages[i];
+          if (i > 0) doc.addPage([p.W, p.H], p.W > p.H ? 'landscape' : 'portrait');
+          const k = Math.min(q.dpi / 72, Math.sqrt(MAX_CANVAS_PX / (p.W * p.H)));
+          drawPage(cv, p, k, true, c);
+          doc.addImage(cv.toDataURL('image/jpeg', q.q), 'JPEG', 0, 0, p.W, p.H, undefined, 'FAST');
+          if (onProg) onProg(i + 1, S.pages.length);
+          await new Promise(r => setTimeout(r, 0));
+        }
         return doc;
       }
 
-      function downloadPdf() {
-        if (!state.pages.length) { toast('Nothing to download yet'); return; }
-        const buttons = [$('#downloadBtn'), $('#downloadBtnTop')];
-        buttons.forEach(b => b.disabled = true);
+      let building = false;
+      async function downloadPdf() {
+        if (!S.pages.length) { toast('Add at least one image'); return; }
+        if (building) return;
+        building = true;
+        const btns = [$('#downloadBtn'), $('#downloadBtnTop')], idle = btns.map(b => b.innerHTML);
+        btns.forEach(b => b.disabled = true);
         try {
-          const doc = buildPdf();
-          const stamp = new Date().toISOString().slice(0, 10);
-          const pdfBlob = doc.output('blob');
-
-          /* ==== Tool Bridge: expose generated PDF ==== */
-          if (window.ToolBridge) {
-            const target =
-              document.querySelector('.preview-foot') ||
-              document.querySelector('.actions');
-
-            if (target) {
-              window.ToolBridge.injectSendToButton(target, function () {
-                return {
-                  blob: pdfBlob,
-                  fileName:
-                    'PDFnest-images-' +
-                    stamp +
-                    '.pdf',
-                  mimeType: 'application/pdf'
-                };
-              });
-            }
-          }
-
-          const url = URL.createObjectURL(pdfBlob);
-          const a = document.createElement('a');
-
-          a.href = url;
-          a.download = 'PDFnest-images-' + stamp + '.pdf';
-
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const doc = await buildPdf((i, n) => btns.forEach(b => b.textContent = 'Building page ' + i + ' / ' + n + '…'));
+          doc.save('PDFnest-images-' + new Date().toISOString().slice(0, 10) + '.pdf');
           toast('PDF downloaded 🎉');
         } catch (err) { console.error(err); toast('Something went wrong building the PDF'); }
-        finally { setTimeout(() => buttons.forEach(b => b.disabled = false), 600); }
+        finally { btns.forEach((b, i) => { b.innerHTML = idle[i]; b.disabled = false; }); building = false; }
       }
 
-      /* dropzone */
-      const dz = $('#dropzone'); const fileInput = $('#fileInput');
-      dz.addEventListener('click', () => fileInput.click());
-      dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
-      fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
-
-      (async function receiveIncomingFiles() {
-        try {
-          const files = await window.ToolBridge?.consumeIncomingFiles?.();
-          if (!files || !files.length) return;
-          await addFiles(files);
-          try { toast('📥 Received from another tool'); } catch (_) { }
-        } catch (err) {
-          console.error('[bridge] receive failed:', err);
-        }
-      })();
-
-      ['dragenter', 'dragover'].forEach(evt => {
-        dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); });
-      });
-      ['dragleave', 'drop'].forEach(evt => {
-        dz.addEventListener(evt, e => {
-          e.preventDefault(); e.stopPropagation();
-          if (evt === 'dragleave' && dz.contains(e.relatedTarget)) return;
-          dz.classList.remove('dragover');
+      /* ============================================================
+         QUICK STYLES
+         ============================================================ */
+      const BASE = { pageSize: 'a4', orientation: 'auto', perPage: '1', fit: 'smart', margin: 0, gap: 6, radius: 0, shadow: false, bgMode: 'none', bgBlur: 60, bgOpacity: 100 };
+      const PRESETS = {
+        full: { fit: 'cover' },
+        match: { pageSize: 'image', fit: 'cover' },
+        whole: { fit: 'contain' },
+        margin: { fit: 'contain', margin: 12, radius: 2, shadow: true, bgMode: 'color', bgColor: '#f3f0ff', bgOpacity: 100 },
+        two: { perPage: '2', orientation: 'portrait', fit: 'contain', margin: 10, gap: 8, radius: 2, shadow: true },
+        four: { perPage: '4', orientation: 'portrait', fit: 'cover', margin: 8, gap: 5, radius: 2, shadow: true },
+        blur: { fit: 'contain', margin: 10, radius: 3, shadow: true, bgMode: 'photo', bgBlur: 70, bgOpacity: 100 }
+      };
+      function applyPreset(name) {
+        const v = Object.assign({}, BASE, PRESETS[name]);
+        Object.keys(v).forEach(id => {
+          const el = $('#' + id); if (!el) return;
+          if (el.type === 'checkbox') el.checked = !!v[id]; else el.value = v[id];
         });
+        $$('.ip-preset').forEach(b => b.classList.toggle('on', b.dataset.preset === name));
+        syncUI(); schedule();
+      }
+      $('#ipPresets').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) applyPreset(b.dataset.preset); });
+
+      /* ============================================================
+         EVENTS
+         ============================================================ */
+      $('#ipPanel').addEventListener('input', e => {
+        if (e.target.closest('#ipPresets')) return;
+        $$('.ip-preset').forEach(b => b.classList.remove('on'));
+        syncUI(); schedule();
       });
-      dz.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
-      ['dragover', 'drop'].forEach(evt => {
-        window.addEventListener(evt, e => { if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault(); });
+      $('#ipPanel').addEventListener('change', e => { if (e.target.id !== 'bgFile') { syncUI(); schedule(); } });
+
+      $('#bgPick').addEventListener('click', () => $('#bgFile').click());
+      $('#bgFile').addEventListener('change', async function () {
+        const f = this.files && this.files[0]; this.value = '';
+        if (!f) return;
+        try {
+          const img = await loadImg(URL.createObjectURL(f));
+          S.bgImg = img; $('#bgName').textContent = f.name; schedule();
+        } catch (err) { toast('Could not read that background image'); }
       });
 
-      $('#uploadList').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-id]'); if (!btn) return;
-        state.uploads = state.uploads.filter(u => u.id !== btn.dataset.id);
-        renderUploads();
+      const dz = $('#dropzone'), fi = $('#fileInput'), stage = $('#ipStage');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+      fi.addEventListener('change', () => { addFiles(fi.files); fi.value = ''; });
+      const hasFiles = e => e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+      ['dragenter', 'dragover'].forEach(ev => stage.addEventListener(ev, e => { if (!hasFiles(e)) return; e.preventDefault(); stage.classList.add('dragover'); }));
+      stage.addEventListener('dragleave', e => { if (!stage.contains(e.relatedTarget)) stage.classList.remove('dragover'); });
+      stage.addEventListener('drop', e => {
+        if (!hasFiles(e)) return;
+        e.preventDefault(); stage.classList.remove('dragover');
+        if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
       });
+      ['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => { if (hasFiles(e) && !(e.target.closest && e.target.closest('#ipStage'))) e.preventDefault(); }));
 
-      $('#generateBtn').addEventListener('click', onGenerate);
       $('#downloadBtn').addEventListener('click', downloadPdf);
       $('#downloadBtnTop').addEventListener('click', downloadPdf);
 
-      /* ===== Tool Bridge: Send to… is available as soon as the preview exists ===== */
+      /* ===== Tool Bridge: receive photos from the dashboard / other tools ===== */
+      (async function receiveIncomingFiles() {
+        try {
+          const files = await (window.ToolBridge && window.ToolBridge.consumeIncomingFiles ? window.ToolBridge.consumeIncomingFiles() : null);
+          if (!files || !files.length) return;
+          await addFiles(files);
+          toast('📥 Received ' + files.length + (files.length === 1 ? ' file' : ' files') + ' from another tool');
+        } catch (err) { console.error('[bridge] receive failed:', err); }
+      })();
+
+      /* ===== Tool Bridge: send the generated PDF onwards ===== */
       if (window.ToolBridge) {
-        window.ToolBridge.injectSendToButton(document.querySelector('.preview-foot'), function () {
-          if (!state.pages.length) { toast('Generate a preview first'); return null; }
-          const doc = buildPdf();
-          return {
-            blob: doc.output('blob'),
-            fileName: 'PDFnest-images-' + new Date().toISOString().slice(0, 10) + '.pdf',
-            mimeType: 'application/pdf'
-          };
+        window.ToolBridge.injectSendToButton($('.preview-foot'), async function () {
+          if (!S.pages.length) { toast('Add images first'); return null; }
+          const doc = await buildPdf();
+          return { blob: doc.output('blob'), fileName: 'PDFnest-images-' + new Date().toISOString().slice(0, 10) + '.pdf', mimeType: 'application/pdf' };
         });
       }
-      initDragDrop();
+
+      syncUI(); updateStats();
     })();
 
     (function initProfessionalCursor() {

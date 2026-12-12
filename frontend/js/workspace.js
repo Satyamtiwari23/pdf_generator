@@ -57,9 +57,29 @@
     $("#historyCount").textContent = `${state.history.length} activities`; $("#historyEmpty").hidden = state.history.length > 0;
   }
   function addFiles(list) {
-    const existing = new Set(state.files.map(x => `${x.file.name}:${x.file.size}:${x.file.lastModified}`));
-    Array.from(list).forEach(file => { const key = `${file.name}:${file.size}:${file.lastModified}`; if (!existing.has(key)) { state.files.push({ file, info: { kind: "checking", label: "Checking" } }); existing.add(key); } });
-    Promise.all(state.files.map(async item => { if (item.info.kind === "checking") item.info = await window.PDFnestFileDetector.detect(item.file) })).then(renderSelection);
+    const incoming = Array.from(list || []);
+    if (!incoming.length) return;
+    const keyOf = f => `${f.name}:${f.size}:${f.lastModified}`;
+    const existing = new Set(state.files.map(x => keyOf(x.file)));
+    let added = 0, dupes = 0;
+    incoming.forEach(file => {
+      const key = keyOf(file);
+      if (existing.has(key)) { dupes++; return; }
+      state.files.push({ file, info: { kind: "checking", label: "Checking…" } });
+      existing.add(key);
+      added++;
+    });
+    // Show every selected file straight away — never wait for the type check to finish.
+    renderSelection();
+    setStatus(added
+      ? `${added} file${added > 1 ? "s" : ""} added${dupes ? ` · ${dupes} already in the list` : ""}.`
+      : "Those files are already in the list.");
+    // One unreadable file must never stop the others from showing up.
+    Promise.all(state.files.map(async item => {
+      if (item.info.kind !== "checking") return;
+      try { item.info = await window.PDFnestFileDetector.detect(item.file); }
+      catch (err) { console.warn("[PDFnest] Could not inspect", item.file.name, err); item.info = { kind: "unsupported", label: "Could not read file" }; }
+    })).then(renderSelection, renderSelection);
   }
   function removeFile(index) { state.files.splice(index, 1); renderSelection(); }
   function renderSelection() {
@@ -117,8 +137,14 @@
   $("#settingsClearHistory").addEventListener("click", clearHistory);
   $("#clearHistoryBtn").addEventListener("click", clearHistory);
   function clearHistory() { if (!confirm("Clear your recent activity history from this browser?")) return; state.history = []; persistHistory(); renderHistory(); }
-  // Shared file picker for Select files and Add more.
-  function openWorkspacePicker(event) {
+  // Shared file picker for every "choose files" button.
+  // kind: "all" (default) | "images" (opens the photo gallery with multi-select on phones) | "docs"
+  const PICK_ACCEPT = {
+    all: "application/pdf,image/*,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif,.heic,.heif,.doc,.docx,.txt,.rtf,.odt",
+    images: "image/*",
+    docs: "application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.doc,.docx,.txt,.rtf,.odt"
+  };
+  function openWorkspacePicker(event, kind) {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -132,6 +158,10 @@
       return;
     }
 
+    // Always allow several files in one go, and pick the right file filter.
+    fileInput.multiple = true;
+    fileInput.accept = PICK_ACCEPT[kind] || PICK_ACCEPT.all;
+
     // Reset so the same file can be selected again.
     fileInput.value = "";
 
@@ -139,18 +169,17 @@
     fileInput.click();
   }
 
-  // Direct event handlers for manual file selection.
-
-
   // Reliable manual file picker handling using event delegation.
   document.addEventListener("click", function (event) {
     const pickerButton = event.target.closest?.(
-      "#browseFilesBtn, #addMoreFilesBtn"
+      "#browseFilesBtn, #addMoreFilesBtn, #pickPhotosBtn, #pickDocsBtn"
     );
 
     if (!pickerButton) return;
 
-    openWorkspacePicker(event);
+    const kind = pickerButton.id === "pickPhotosBtn" ? "images"
+      : pickerButton.id === "pickDocsBtn" ? "docs" : "all";
+    openWorkspacePicker(event, kind);
   }, true);
 
 
