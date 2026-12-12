@@ -16,6 +16,43 @@
   <script src="../js/tool-registry.js"></script>
   <script src="../tool-bridge.js"></script>
   <script src="../js/app-shell.js" defer></script>
+  <style>
+    /* ===== Remove Background — modes, sliders, refine brush ===== */
+    body[data-page="remove-background"] [hidden] { display: none !important; }
+    body[data-page="remove-background"] .rb-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 14px; }
+    body[data-page="remove-background"] .rb-mode { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--dash-panel-2); color: var(--ink); font: inherit; cursor: pointer; transition: all .2s ease; }
+    body[data-page="remove-background"] .rb-mode strong { display: block; font-size: .86rem; font-weight: 800; }
+    body[data-page="remove-background"] .rb-mode small { display: block; margin-top: 3px; font-size: .7rem; font-weight: 600; color: var(--muted); line-height: 1.35; }
+    body[data-page="remove-background"] .rb-mode:hover { border-color: var(--p-400); background: var(--accent-soft); }
+    body[data-page="remove-background"] .rb-mode[aria-pressed="true"] { border-color: var(--p-600); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+    body[data-page="remove-background"] .rb-note { margin: 0 0 14px; padding: 11px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-text); font-size: .8rem; font-weight: 700; line-height: 1.5; }
+    body[data-page="remove-background"] .rb-panel { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--dash-panel); display: grid; gap: 12px; }
+    body[data-page="remove-background"] .rb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    body[data-page="remove-background"] .rb-row > label { font-size: .78rem; font-weight: 800; color: var(--muted); }
+    body[data-page="remove-background"] .rb-color { width: 44px; height: 38px; padding: 3px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--dash-panel); cursor: pointer; }
+    body[data-page="remove-background"] .rb-btn { padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--accent-line); background: var(--dash-panel-2); color: var(--accent-text); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; transition: all .15s ease; }
+    body[data-page="remove-background"] .rb-btn:hover { background: var(--accent-soft); }
+    body[data-page="remove-background"] .rb-btn.on { background: var(--brand-grad-strong); color: #fff; border-color: transparent; }
+    body[data-page="remove-background"] .rb-btn:disabled { opacity: .45; cursor: not-allowed; }
+    body[data-page="remove-background"] .rb-check { display: flex; align-items: flex-start; gap: 8px; font-size: .8rem; font-weight: 700; color: var(--ink); cursor: pointer; line-height: 1.4; }
+    body[data-page="remove-background"] .rb-check input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--p-600); flex: none; }
+    body[data-page="remove-background"] .rb-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+    body[data-page="remove-background"] .rb-sliders .pe-slider { margin: 0; }
+    body[data-page="remove-background"] .stage.picking { cursor: crosshair; outline: 2px dashed var(--p-600); outline-offset: 2px; }
+    body[data-page="remove-background"] .stage.picking img { cursor: crosshair; }
+    body[data-page="remove-background"] .rb-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 14px; border-radius: 12px; background: var(--dash-panel-2); border: 1px solid var(--line); }
+    body[data-page="remove-background"] .rb-tab { padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+    body[data-page="remove-background"] .rb-tab[aria-selected="true"] { background: var(--brand-grad-strong); color: #fff; }
+    body[data-page="remove-background"] .compare .after-wrap { background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px; }
+    body[data-page="remove-background"] .rb-refine { position: relative; display: inline-block; max-width: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px; touch-action: none; user-select: none; }
+    body[data-page="remove-background"] .rb-refine canvas { display: block; max-width: 100%; height: auto; touch-action: none; }
+    body[data-page="remove-background"] .rb-ring { position: absolute; pointer-events: none; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .55); transform: translate(-50%, -50%); display: none; z-index: 5; }
+    body[data-page="remove-background"] .rb-custom { width: 34px; height: 34px; padding: 2px; border-radius: 10px; border: 2px dashed var(--line); background: var(--dash-panel); cursor: pointer; }
+    @media (max-width: 640px) {
+      body[data-page="remove-background"] .rb-modes { grid-template-columns: 1fr; }
+      body[data-page="remove-background"] .rb-sliders { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 
 <body class="has-custom-cursor" data-page="remove-background">
@@ -83,7 +120,7 @@
         <div class="page-heading">
           <span class="workspace-kicker">IMAGE TOOL</span>
           <h1>Remove <span class="grad">background</span></h1>
-          <p>AI-powered auto-detection · Live before/after comparison · Instant download</p>
+          <p>Smart mode picks the right method: AI for photos, pixel-perfect colour keying for logos &amp; graphics — then touch up with a brush.</p>
         </div>
 
 <section class="card">
@@ -97,14 +134,14 @@
           <div class="dropzone" id="dropzone" tabindex="0" role="button">
             <div class="dz-icon">✂️</div>
             <div class="dz-title">Drag &amp; drop an image here</div>
-            <div class="dz-sub">or <span class="link">browse files</span> · best for portraits, products, pets</div>
+            <div class="dz-sub">or <span class="link">browse files</span> · photos, logos, products, signatures</div>
           </div>
           <input type="file" id="fileInput" accept="image/*" hidden />
         </div>
       </div>
 
       <!-- ============================================================
-         STAGE 2 — PREVIEW + REMOVE
+         STAGE 2 — CHOOSE METHOD + PREVIEW
          ============================================================ -->
       <div id="editStage" hidden>
 
@@ -117,13 +154,29 @@
           <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
         </div>
 
-        <!-- Hint -->
-        <div class="hint">
-          <span class="icon">✨</span>
-          <div>
-            <strong>AI auto-detects the subject.</strong> Just click the button below
-            — the model finds people, products, and pets automatically.
+        <div class="rb-modes" id="rbModes" role="group" aria-label="Removal method">
+          <button type="button" class="rb-mode" data-mode="auto" aria-pressed="true"><strong>✨ Auto</strong><small>Looks at the image and picks the best method.</small></button>
+          <button type="button" class="rb-mode" data-mode="solid" aria-pressed="false"><strong>🔷 Logo / graphic</strong><small>Plain background colour. Keeps every fine detail, instant.</small></button>
+          <button type="button" class="rb-mode" data-mode="ai" aria-pressed="false"><strong>🧑 AI — photo</strong><small>People, pets, products on busy backgrounds.</small></button>
+        </div>
+        <div class="rb-note" id="rbNote">Analysing your image…</div>
+
+        <!-- Solid-colour options -->
+        <div class="rb-panel" id="solidPanel" hidden>
+          <div class="rb-row">
+            <label for="rbBg">Background colour</label>
+            <input type="color" id="rbBg" class="rb-color" value="#ffffff" />
+            <button type="button" class="rb-btn" id="pickBtn">💧 Pick from image</button>
+            <button type="button" class="rb-btn" id="redetectBtn">↺ Auto-detect</button>
           </div>
+          <div class="rb-sliders">
+            <div class="pe-slider"><label for="rbTol">Tolerance <span class="val" id="rbTolVal">35</span></label>
+              <input type="range" id="rbTol" min="3" max="100" step="1" value="35" /></div>
+            <div class="pe-slider"><label for="rbSoft">Edge softness <span class="val" id="rbSoftVal">50</span></label>
+              <input type="range" id="rbSoft" min="0" max="100" step="1" value="50" /></div>
+          </div>
+          <label class="rb-check"><input type="checkbox" id="rbContig" checked />
+            <span>Only remove background connected to the edges<br /><small style="font-weight:600;color:var(--muted)">Keeps white / same-coloured parts <em>inside</em> your logo. Untick to remove that colour everywhere (e.g. holes inside letters).</small></span></label>
         </div>
 
         <!-- Image stage -->
@@ -133,7 +186,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
         <div class="act-row">
           <button class="btn btn-primary" id="removeBtn">✂️ Remove Background</button>
         </div>
@@ -151,21 +203,61 @@
       </div>
 
       <!-- ============================================================
-         STAGE 3 — RESULT
+         STAGE 3 — RESULT + REFINE
          ============================================================ -->
       <div id="resultStage" hidden>
 
+        <div style="text-align:center">
+          <div class="rb-tabs" role="tablist">
+            <button type="button" class="rb-tab" id="tabCompare" role="tab" aria-selected="true">⇄ Compare</button>
+            <button type="button" class="rb-tab" id="tabRefine" role="tab" aria-selected="false">🖌️ Refine with brush</button>
+          </div>
+        </div>
+
         <!-- Comparison slider -->
-        <div class="compare" id="compare">
-          <img id="compareBefore" alt="Before" />
-          <div class="after-wrap" id="afterWrap">
-            <img id="compareAfter" alt="After" />
+        <div id="compareView">
+          <div class="compare" id="compare">
+            <img id="compareBefore" alt="Before" />
+            <div class="after-wrap" id="afterWrap">
+              <img id="compareAfter" alt="After" />
+            </div>
+            <div class="divider" id="divider">
+              <div class="knob">⇄</div>
+            </div>
+            <div class="lbl left">Original</div>
+            <div class="lbl right">Removed</div>
           </div>
-          <div class="divider" id="divider">
-            <div class="knob">⇄</div>
+        </div>
+
+        <!-- Brush refine -->
+        <div id="refineView" hidden>
+          <div class="rb-panel" style="margin-top:0">
+            <div class="rb-row">
+              <button type="button" class="rb-btn on" id="toolErase">🧽 Erase leftover</button>
+              <button type="button" class="rb-btn" id="toolRestore">🖍️ Restore removed</button>
+              <button type="button" class="rb-btn" id="undoBtn" disabled>↶ Undo</button>
+              <button type="button" class="rb-btn" id="clearEditsBtn">Reset brush work</button>
+            </div>
+            <div class="pe-slider"><label for="brushSize">Brush size <span class="val" id="brushVal">30</span></label>
+              <input type="range" id="brushSize" min="4" max="120" step="1" value="30" /></div>
+            <div class="rb-note" style="margin:0">Drag on the picture. <strong>Erase</strong> removes anything left behind; <strong>Restore</strong> brings back parts that were cut off by mistake.</div>
           </div>
-          <div class="lbl left">Original</div>
-          <div class="lbl right">Removed</div>
+          <div style="text-align:center">
+            <div class="rb-refine" id="refineWrap">
+              <canvas id="refineCanvas"></canvas>
+              <div class="rb-ring" id="brushRing"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge cleanup -->
+        <div class="rb-panel" style="margin-top:18px">
+          <div class="rb-sliders">
+            <div class="pe-slider"><label for="rbShift">Edge: shrink ← → grow <span class="val" id="rbShiftVal">0</span></label>
+              <input type="range" id="rbShift" min="-6" max="6" step="1" value="0" /></div>
+            <div class="pe-slider"><label for="rbFeather">Edge smoothing <span class="val" id="rbFeatherVal">0</span></label>
+              <input type="range" id="rbFeather" min="0" max="4" step="1" value="0" /></div>
+          </div>
         </div>
 
         <!-- Details -->
@@ -210,19 +302,20 @@
             <button type="button" class="bg-swatch" data-bg="#f59e0b" title="Amber"
               style="background:#f59e0b;"></button>
             <button type="button" class="bg-swatch" data-bg="#3b82f6" title="Blue" style="background:#3b82f6;"></button>
+            <input type="color" id="bgCustom" class="rb-custom" value="#fde68a" title="Pick any colour" />
           </div>
         </div>
 
         <!-- Result actions -->
-        <div class="act-row">
+        <div class="act-row" id="resultActions">
           <button class="btn btn-ghost" id="tryAgainBtn">↺ Try again</button>
           <div class="dl-wrap" style="flex:1;min-width:150px;max-width:260px;">
             <button class="btn btn-primary" id="downloadToggle" style="width:100%">⬇ Download</button>
             <div class="dl-menu" id="dlMenu">
               <button data-dl="png">📄 PNG (transparent)</button>
-              <button data-dl="png-white">📄 PNG (white bg)</button>
-              <button data-dl="jpeg">📄 JPEG (white bg)</button>
-              <button data-dl="webp">📄 WEBP</button>
+              <button data-dl="png-bg">📄 PNG (chosen background)</button>
+              <button data-dl="jpeg">📄 JPEG (chosen or white bg)</button>
+              <button data-dl="webp">📄 WEBP (transparent)</button>
             </div>
           </div>
         </div>
@@ -232,540 +325,637 @@
     </section>
   </main>
 
-      <footer class="site-footer">Powered by @imgly/background-removal · Files never leave your device.</footer>
+      <footer class="site-footer">Logo mode runs entirely on your device · AI mode powered by @imgly/background-removal · Files never leave your device.</footer>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module">
-    import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
+  <script>
+    (function () {
+      'use strict';
+      const $ = (s, c = document) => c.querySelector(s);
+      const $$ = (s, c = document) => Array.prototype.slice.call(c.querySelectorAll(s));
+      const AI_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
+      const MAX_SIDE = 4096;
 
-    const $ = (s, c = document) => c.querySelector(s);
-    const $$ = (s, c = document) => Array.prototype.slice.call(c.querySelectorAll(s));
+      let toastTimer = null;
+      function toast(m) {
+        const el = $('#toast'); el.textContent = m; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+      function fmtSize(b) {
+        if (b < 1024) return b + ' B';
+        if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+        return (b / 1048576).toFixed(2) + ' MB';
+      }
+      const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not read image')); i.src = url; });
+      const toBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
 
-    let toastTimer = null;
-    function toast(m) {
-      const el = $('#toast');
-      el.textContent = m;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-    }
+      /* ============================================================
+         STATE
+         ============================================================ */
+      const S = {
+        file: null, originalUrl: '', w: 0, h: 0, nw: 0, nh: 0,
+        srcCanvas: null, src: null,          // working-size original (RGBA)
+        mode: 'auto', detect: null, bg: [255, 255, 255], picking: false,
+        base: null,                          // { rgba, alpha } straight from the removal step
+        edit: null,                          // 0 = none, 1 = erased, 2 = restored (per pixel)
+        out: null,                           // ImageData currently shown in the refine canvas
+        usedMode: '', timeMs: 0, subjectPct: 0,
+        bgColor: 'transparent', finalBlob: null, finalUrl: '', previewUrl: '',
+        undo: [], tool: 'erase'
+      };
 
-    function fmtSize(b) {
-      if (b < 1024) return b + ' B';
-      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-      return (b / 1048576).toFixed(2) + ' MB';
-    }
-
-    /* ============================================================
-       STATE
-       ============================================================ */
-    const state = {
-      file: null,
-      originalUrl: '',
-      img: null,
-      naturalW: 0,
-      naturalH: 0,
-      aiResultBlob: null,   // pure AI output (transparent background)
-      finalBlob: null,      // after background replacement
-      finalUrl: '',
-      bgColor: 'transparent',
-      processingTimeMs: 0,
-      subjectPercent: 0
-    };
-
-    /* ============================================================
-       STEP 1 — LOAD FILE
-       ============================================================ */
-    async function addFile(list) {
-      const f = Array.from(list).find(f => f.type.startsWith('image/'));
-      if (!f) { toast('Please choose an image'); return; }
-
-      state.file = f;
-      state.aiResultBlob = null;
-      state.finalBlob = null;
-      state.bgColor = 'transparent';
-
-      const url = await new Promise(r => {
-        const fr = new FileReader();
-        fr.onload = e => r(e.target.result);
-        fr.readAsDataURL(f);
-      });
-      state.originalUrl = url;
-
-      const img = await new Promise(r => {
-        const i = new Image();
-        i.onload = () => r(i);
-        i.src = url;
-      });
-      state.img = img;
-      state.naturalW = img.naturalWidth;
-      state.naturalH = img.naturalHeight;
-
-      $('#thumbImg').src = url;
-      $('#fileNm').textContent = f.name;
-      $('#fileSz').textContent = state.naturalW + ' × ' + state.naturalH + ' px · ' + fmtSize(f.size);
-
-      $('#stageImg').src = url;
-
-      $('#uploadStage').hidden = true;
-      $('#editStage').hidden = false;
-      $('#resultStage').hidden = true;
-
-      updateBgSwatchesUI();
-    }
-
-    (async function receiveIncomingFiles() {
-        try {
-          const files = await window.ToolBridge?.consumeIncomingFiles?.();
-          if (!files || !files.length) return;
-          await addFile(files);
-          try { toast('📥 Received from another tool'); } catch (_) { }
-        } catch (err) {
-          console.error('[bridge] receive failed:', err);
+      /* ============================================================
+         IMAGE PROCESSING HELPERS (pure functions)
+         ============================================================ */
+      // min / max filter on a Uint8 array (square window, separable)
+      function rank(src, w, h, r, isMax) {
+        if (r <= 0) return src;
+        const tmp = new Uint8Array(src.length), out = new Uint8Array(src.length);
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            let v = isMax ? 0 : 255;
+            const a = Math.max(0, x - r), b = Math.min(w - 1, x + r);
+            for (let k = a; k <= b; k++) { const s = src[row + k]; if (isMax ? s > v : s < v) v = s; }
+            tmp[row + x] = v;
+          }
         }
-      })();
-    /* ============================================================
-       STEP 2 — REMOVE BACKGROUND
-       ============================================================ */
-    async function doRemove() {
-      if (!state.file) return;
+        for (let y = 0; y < h; y++) {
+          const a = Math.max(0, y - r), b = Math.min(h - 1, y + r);
+          for (let x = 0; x < w; x++) {
+            let v = isMax ? 0 : 255;
+            for (let k = a; k <= b; k++) { const s = tmp[k * w + x]; if (isMax ? s > v : s < v) v = s; }
+            out[y * w + x] = v;
+          }
+        }
+        return out;
+      }
 
-      const btn = $('#removeBtn');
-      btn.disabled = true;
-      btn.textContent = 'Removing…';
-      $('#progWrap').hidden = false;
-      $('#resultStage').hidden = true;
-      updateProgress(0, 'Loading AI model…');
+      function boxBlur(src, w, h, r) {
+        if (r <= 0) return src;
+        const tmp = new Float32Array(src.length), out = new Uint8Array(src.length);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let s = 0, n = 0; const a = Math.max(0, x - r), b = Math.min(w - 1, x + r);
+          for (let k = a; k <= b; k++) { s += src[y * w + k]; n++; }
+          tmp[y * w + x] = s / n;
+        }
+        for (let y = 0; y < h; y++) {
+          const a = Math.max(0, y - r), b = Math.min(h - 1, y + r);
+          for (let x = 0; x < w; x++) {
+            let s = 0, n = 0;
+            for (let k = a; k <= b; k++) { s += tmp[k * w + x]; n++; }
+            out[y * w + x] = Math.round(s / n);
+          }
+        }
+        return out;
+      }
 
-      const t0 = performance.now();
+      // Look at the image border: is there ONE dominant colour (a plain background)?
+      function analyzeBorder(data, w, h) {
+        const t = Math.max(1, Math.round(Math.min(w, h) * 0.012));
+        const bins = new Map(); let total = 0;
+        const add = (x, y) => {
+          const p = (y * w + x) * 4;
+          const key = ((data[p] >> 3) << 10) | ((data[p + 1] >> 3) << 5) | (data[p + 2] >> 3);
+          let b = bins.get(key); if (!b) { b = { n: 0, r: 0, g: 0, b: 0 }; bins.set(key, b); }
+          b.n++; b.r += data[p]; b.g += data[p + 1]; b.b += data[p + 2]; total++;
+        };
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < t || y < t || x >= w - t || y >= h - t) add(x, y);
+        let best = null; bins.forEach(b => { if (!best || b.n > best.n) best = b; });
+        const c = [best.r / best.n, best.g / best.n, best.b / best.n];
+        let near = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < t || y < t || x >= w - t || y >= h - t) {
+          const p = (y * w + x) * 4, dr = data[p] - c[0], dg = data[p + 1] - c[1], db = data[p + 2] - c[2];
+          if (dr * dr + dg * dg + db * db <= 1600) near++;
+        }
+        return { color: c.map(Math.round), share: near / total };
+      }
 
-      try {
-        // 1) Run AI background removal
-        const aiBlob = await removeBackground(state.file, {
-          progress: (key, current, total) => {
-            if (total) {
-              const pct = current / total;
-              updateProgress(pct * 0.9, 'Processing… ' + Math.round(pct * 100) + '%');
+      /* ---------- Solid-colour removal (logos, graphics, scans) ----------
+         1. flood-fill from the edges through every pixel close to the background colour
+         2. soft alpha on the anti-aliased boundary, with the white halo un-mixed from the colours */
+      function solidRemove(data, w, h, o) {
+        const N = w * h, bg = o.bg, hi = o.tolHigh, lo = Math.max(0, hi - o.soft);
+        const dist = new Float32Array(N);
+        for (let i = 0, p = 0; i < N; i++, p += 4) {
+          const dr = data[p] - bg[0], dg = data[p + 1] - bg[1], db = data[p + 2] - bg[2];
+          dist[i] = Math.sqrt(dr * dr + dg * dg + db * db);
+        }
+        const reg = new Uint8Array(N);
+        if (o.contiguous) {
+          const stack = new Int32Array(N); let sp = 0;
+          const seed = i => { if (!reg[i] && dist[i] <= hi) { reg[i] = 1; stack[sp++] = i; } };
+          for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+          for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+          while (sp) {
+            const i = stack[--sp], x = i % w, y = (i - x) / w;
+            if (x > 0) seed(i - 1); if (x < w - 1) seed(i + 1);
+            if (y > 0) seed(i - w); if (y < h - 1) seed(i + w);
+          }
+        } else for (let i = 0; i < N; i++) if (dist[i] <= hi) reg[i] = 1;
+
+        const alpha = new Uint8ClampedArray(N).fill(255), rgba = new Uint8ClampedArray(data), full = new Uint8Array(N);
+        for (let i = 0; i < N; i++) if (reg[i]) {
+          if (dist[i] <= lo) { alpha[i] = 0; full[i] = 1; }
+          else alpha[i] = Math.round(255 * Math.min(1, (dist[i] - lo) / Math.max(1, hi - lo)));
+        }
+
+        // edge refinement: estimate the true foreground colour just inside the edge, then
+        // work out how much of each boundary pixel is background (alpha) and remove the halo.
+        const near = rank(full, w, h, 3, true), far = rank(full, w, h, 3, true);
+        for (let i = 0; i < N; i++) {
+          if (!near[i] || full[i]) continue;
+          const x = i % w, y = (i - x) / w;
+          let sr = 0, sg = 0, sb = 0, n = 0;
+          for (let dy = -6; dy <= 6; dy++) {
+            const yy = y + dy; if (yy < 0 || yy >= h) continue;
+            for (let dx = -6; dx <= 6; dx++) {
+              const xx = x + dx; if (xx < 0 || xx >= w) continue;
+              const j = yy * w + xx;
+              if (!far[j] && !reg[j]) { const q = j * 4; sr += data[q]; sg += data[q + 1]; sb += data[q + 2]; n++; }
             }
           }
-        });
-        state.aiResultBlob = aiBlob;
-        updateProgress(0.95, 'Finalizing…');
+          if (!n) continue;
+          const fr = sr / n, fg = sg / n, fb = sb / n;
+          const dfg = Math.sqrt((fr - bg[0]) ** 2 + (fg - bg[1]) ** 2 + (fb - bg[2]) ** 2);
+          if (dfg < 40) continue;
+          let a = Math.min(1, dist[i] / dfg);
+          if (a > 0.96) a = 1;
+          alpha[i] = Math.round(a * 255);
+          const p = i * 4;
+          if (a > 0.35) {
+            rgba[p] = bg[0] + (data[p] - bg[0]) / a; rgba[p + 1] = bg[1] + (data[p + 1] - bg[1]) / a; rgba[p + 2] = bg[2] + (data[p + 2] - bg[2]) / a;
+          } else { rgba[p] = fr; rgba[p + 1] = fg; rgba[p + 2] = fb; }
+        }
+        return { rgba, alpha };
+      }
 
-        // 2) Apply chosen background (transparent by default)
-        state.finalBlob = aiBlob;
-        await applyBackground();
+      function postAlpha(alpha, w, h, shift, feather) {
+        let a = new Uint8Array(alpha);
+        if (shift < 0) a = rank(a, w, h, -shift, false);
+        else if (shift > 0) a = rank(a, w, h, shift, true);
+        if (feather > 0) a = boxBlur(a, w, h, feather);
+        return a;
+      }
 
-        /* ==== Tool Bridge: expose background-removed image ==== */
-        if (window.ToolBridge) {
-          const target =
-            document.querySelector('.act-row') ||
-            document.querySelector('.actions');
+      /* ============================================================
+         LOADING THE IMAGE
+         ============================================================ */
+      async function addFile(list) {
+        const f = Array.from(list).find(f => (f.type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name));
+        if (!f) { toast('Please choose an image'); return; }
+        try {
+          if (S.originalUrl) URL.revokeObjectURL(S.originalUrl);
+          S.file = f; S.originalUrl = URL.createObjectURL(f);
+          const img = await loadImg(S.originalUrl);
+          S.nw = img.naturalWidth; S.nh = img.naturalHeight;
+          const k = Math.min(1, MAX_SIDE / Math.max(S.nw, S.nh));
+          S.w = Math.max(1, Math.round(S.nw * k)); S.h = Math.max(1, Math.round(S.nh * k));
+          const c = document.createElement('canvas'); c.width = S.w; c.height = S.h;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, S.w, S.h);
+          S.srcCanvas = c; S.src = ctx.getImageData(0, 0, S.w, S.h).data;
+          S.base = null; S.edit = null; S.undo = []; S.bgColor = 'transparent'; S.mode = 'auto';
+          $('#rbShift').value = 0; $('#rbFeather').value = 0; syncSliderLabels();
+          updateBgSwatchesUI();
 
-          if (target) {
-            window.ToolBridge.injectSendToButton(target, function () {
-              if (!state.finalBlob) return null;
+          $('#thumbImg').src = S.originalUrl;
+          $('#fileNm').textContent = f.name;
+          $('#fileSz').textContent = S.nw + ' × ' + S.nh + ' px · ' + fmtSize(f.size);
+          $('#uploadStage').hidden = true; $('#editStage').hidden = false; $('#resultStage').hidden = true;
 
-              return {
-                blob: state.finalBlob,
-                fileName:
-                  'no-background-' +
-                  state.file.name.replace(/\.[^.]+$/, '') +
-                  '.png',
-                mimeType: state.finalBlob.type || 'image/png'
-              };
+          S.detect = analyzeBorder(S.src, S.w, S.h);
+          S.bg = S.detect.color.slice(); setBgInput();
+          setMode('auto');
+        } catch (err) { console.error(err); toast(err.message || 'Could not open that image'); }
+      }
+
+      /* ============================================================
+         MODE LOGIC
+         ============================================================ */
+      const effMode = () => S.mode === 'auto' ? (S.detect && S.detect.share >= 0.6 ? 'solid' : 'ai') : S.mode;
+      const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+      const fromHex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+      function setBgInput() { $('#rbBg').value = hex(S.bg); }
+
+      function setMode(m) {
+        S.mode = m;
+        $$('.rb-mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+        const e = effMode(), pct = S.detect ? Math.round(S.detect.share * 100) : 0;
+        $('#solidPanel').hidden = e !== 'solid';
+        if (m === 'auto') {
+          $('#rbNote').textContent = e === 'solid'
+            ? '✅ A plain ' + describeColor(S.detect.color) + ' background was detected around the edges (' + pct + '%), so “Logo / graphic” mode is used. It keeps every fine detail. For a photo with a busy background, switch to “AI — photo”.'
+            : '✅ The background looks busy / uneven, so AI mode is used. If your image is a logo or graphic on a plain colour, switch to “Logo / graphic”.';
+        } else if (m === 'solid') {
+          $('#rbNote').textContent = 'Logo / graphic mode: removes the background colour you see below — nothing is guessed, so gears, thin lines and small text stay intact. Click “Pick from image” if the detected colour is wrong.';
+        } else {
+          $('#rbNote').textContent = 'AI mode: a neural network finds the main subject. Great for people, pets and products — but it can cut away parts of logos and drawings. Use “Logo / graphic” for those.';
+        }
+        $('#removeBtn').textContent = e === 'solid' ? '✂️ Remove Background' : '✂️ Remove Background (AI)';
+        schedulePreview();
+      }
+      function describeColor(c) {
+        const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        if (mn > 235) return 'white'; if (mx < 40) return 'black'; if (mx - mn < 25) return 'grey';
+        return 'solid-colour';
+      }
+      $$('.rb-mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+      /* ---------- solid-colour controls ---------- */
+      function solidOpts() {
+        return { bg: S.bg, tolHigh: +$('#rbTol').value * 1.8, soft: +$('#rbSoft').value * 0.6, contiguous: $('#rbContig').checked };
+      }
+      function syncSliderLabels() {
+        $('#rbTolVal').textContent = $('#rbTol').value; $('#rbSoftVal').textContent = $('#rbSoft').value;
+        $('#rbShiftVal').textContent = $('#rbShift').value; $('#rbFeatherVal').textContent = $('#rbFeather').value;
+        $('#brushVal').textContent = $('#brushSize').value;
+      }
+      ['rbTol', 'rbSoft', 'rbContig'].forEach(id => $('#' + id).addEventListener('input', () => { syncSliderLabels(); schedulePreview(); }));
+      $('#rbBg').addEventListener('input', () => { S.bg = fromHex($('#rbBg').value); schedulePreview(); });
+      $('#redetectBtn').addEventListener('click', () => { S.bg = S.detect.color.slice(); setBgInput(); schedulePreview(); });
+      $('#pickBtn').addEventListener('click', () => {
+        S.picking = !S.picking; $('#stage').classList.toggle('picking', S.picking);
+        $('#pickBtn').classList.toggle('on', S.picking);
+        if (S.picking) toast('Click the background colour on the picture');
+      });
+      $('#stageImg').addEventListener('click', e => {
+        if (!S.picking) return;
+        const r = e.target.getBoundingClientRect();
+        const x = Math.max(0, Math.min(S.w - 1, Math.round((e.clientX - r.left) * S.w / r.width)));
+        const y = Math.max(0, Math.min(S.h - 1, Math.round((e.clientY - r.top) * S.h / r.height)));
+        let sr = 0, sg = 0, sb = 0, n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= S.w || yy >= S.h) continue;
+          const p = (yy * S.w + xx) * 4; sr += S.src[p]; sg += S.src[p + 1]; sb += S.src[p + 2]; n++;
+        }
+        S.bg = [sr / n, sg / n, sb / n].map(Math.round); setBgInput();
+        S.picking = false; $('#stage').classList.remove('picking'); $('#pickBtn').classList.remove('on');
+        if (S.mode === 'ai') setMode('solid'); else schedulePreview();
+      });
+
+      /* ---------- live preview of the solid-colour result (downscaled for speed) ---------- */
+      let pvTimer = null;
+      function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 70); }
+      async function updatePreview() {
+        if (!S.src) return;
+        const img = $('#stageImg');
+        if (effMode() !== 'solid') { img.src = S.originalUrl; return; }
+        const k = Math.min(1, 800 / Math.max(S.w, S.h)), pw = Math.max(1, Math.round(S.w * k)), ph = Math.max(1, Math.round(S.h * k));
+        const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingQuality = 'high'; ctx.drawImage(S.srcCanvas, 0, 0, pw, ph);
+        const id = ctx.getImageData(0, 0, pw, ph);
+        const r = solidRemove(id.data, pw, ph, solidOpts());
+        for (let i = 0, p = 0; i < pw * ph; i++, p += 4) { id.data[p] = r.rgba[p]; id.data[p + 1] = r.rgba[p + 1]; id.data[p + 2] = r.rgba[p + 2]; id.data[p + 3] = r.alpha[i]; }
+        ctx.putImageData(id, 0, 0);
+        const blob = await toBlob(c, 'image/png');
+        if (S.previewUrl) URL.revokeObjectURL(S.previewUrl);
+        S.previewUrl = URL.createObjectURL(blob); img.src = S.previewUrl;
+      }
+
+      /* ============================================================
+         REMOVE
+         ============================================================ */
+      function updateProgress(p, status) {
+        p = Math.max(0, Math.min(1, p));
+        $('#progFill').style.width = Math.round(p * 100) + '%'; $('#progPct').textContent = Math.round(p * 100) + '%';
+        if (status) $('#progStatus').textContent = status;
+      }
+
+      async function doRemove() {
+        if (!S.file) return;
+        const btn = $('#removeBtn'), label = btn.textContent, e = effMode();
+        btn.disabled = true; btn.textContent = 'Removing…';
+        $('#progWrap').hidden = false; $('#resultStage').hidden = true;
+        const t0 = performance.now();
+        try {
+          if (e === 'solid') {
+            updateProgress(0.3, 'Removing the background colour…');
+            await new Promise(r => setTimeout(r, 30));
+            S.base = solidRemove(S.src, S.w, S.h, solidOpts());
+            S.usedMode = 'Logo / graphic';
+          } else {
+            updateProgress(0, 'Loading AI model…');
+            let lib;
+            try { lib = await import(AI_URL); }
+            catch (err) { throw new Error('Could not load the AI model (check your internet). “Logo / graphic” mode works offline.'); }
+            const blob = await lib.removeBackground(S.file, {
+              progress: (key, cur, total) => { if (total) { const p = cur / total; updateProgress(p * 0.9, 'Processing… ' + Math.round(p * 100) + '%'); } }
             });
+            updateProgress(0.93, 'Finalizing…');
+            const u = URL.createObjectURL(blob), img = await loadImg(u); URL.revokeObjectURL(u);
+            const c = document.createElement('canvas'); c.width = S.w; c.height = S.h;
+            const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, S.w, S.h);
+            const d = ctx.getImageData(0, 0, S.w, S.h).data, a = new Uint8ClampedArray(S.w * S.h);
+            for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+            S.base = { rgba: new Uint8ClampedArray(d), alpha: a };
+            S.usedMode = 'AI auto-detect';
           }
+          S.edit = new Uint8Array(S.w * S.h); S.undo = []; $('#undoBtn').disabled = true;
+          S.timeMs = performance.now() - t0;
+          await rebuild();
+          updateProgress(1, 'Done');
+          showResult();
+          toast(e === 'ai' ? 'Background removed 🎉 — use “Refine with brush” if anything is off' : 'Background removed 🎉');
+        } catch (err) {
+          console.error(err); toast('Failed: ' + (err.message || 'unknown error'));
+        } finally {
+          btn.disabled = false; btn.textContent = label;
+          setTimeout(() => { $('#progWrap').hidden = true; }, 700);
         }
-
-        state.processingTimeMs = performance.now() - t0;
-
-        // 3) Compute subject area %
-        state.subjectPercent = await computeSubjectPercent(aiBlob);
-
-        updateProgress(1, 'Done');
-
-        // 4) Show result
-        showResult();
-
-        toast('Background removed 🎉');
-      } catch (e) {
-        console.error(e);
-        toast('Failed: ' + (e.message || 'unknown error'));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✂️ Remove Background';
-        setTimeout(() => { $('#progWrap').hidden = true; }, 900);
-      }
-    }
-
-    /* ---------- Subject area % ---------- */
-    async function computeSubjectPercent(blob) {
-      const url = URL.createObjectURL(blob);
-      const img = await new Promise(r => {
-        const i = new Image();
-        i.onload = () => r(i);
-        i.src = url;
-      });
-      URL.revokeObjectURL(url);
-
-      const w = Math.min(400, img.naturalWidth);
-      const h = Math.round(img.naturalHeight * (w / img.naturalWidth));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, w, h);
-
-      const data = ctx.getImageData(0, 0, w, h).data;
-      let visible = 0;
-      for (let i = 0; i < w * h; i++) {
-        if (data[i * 4 + 3] > 30) visible++;
-      }
-      return visible / (w * h) * 100;
-    }
-
-    /* ---------- Background replacement ---------- */
-    async function applyBackground() {
-      if (!state.aiResultBlob) return;
-
-      const url = URL.createObjectURL(state.aiResultBlob);
-      const img = await new Promise(r => {
-        const i = new Image();
-        i.onload = () => r(i);
-        i.src = url;
-      });
-      URL.revokeObjectURL(url);
-
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-
-      if (state.bgColor !== 'transparent') {
-        ctx.fillStyle = state.bgColor;
-        ctx.fillRect(0, 0, w, h);
-      }
-      ctx.drawImage(img, 0, 0);
-
-      const blob = await new Promise(res => canvas.toBlob(b => res(b), 'image/png'));
-      state.finalBlob = blob;
-      if (state.finalUrl) URL.revokeObjectURL(state.finalUrl);
-      state.finalUrl = URL.createObjectURL(blob);
-    }
-
-    /* ---------- Show result stage ---------- */
-    function showResult() {
-      $('#compareBefore').src = state.originalUrl;
-      $('#compareAfter').src = state.finalUrl;
-
-      // Reset slider to 50%
-      setSlider(50);
-
-      // Details
-      $('#dOrigSize').textContent = fmtSize(state.file.size);
-      $('#dOrigDim').textContent = state.naturalW + ' × ' + state.naturalH + ' px';
-
-      const processing = state.processingTimeMs < 1000
-        ? Math.round(state.processingTimeMs) + ' ms'
-        : (state.processingTimeMs / 1000).toFixed(2) + ' s';
-      $('#dTime').textContent = processing;
-      $('#dMode').textContent = 'AI auto-detect';
-
-      $('#dArea').textContent = state.subjectPercent.toFixed(1) + '%';
-
-      // Show result
-      $('#editStage').hidden = true;
-      $('#resultStage').hidden = false;
-
-      // Update size details
-      $('#dNewSize').textContent = fmtSize(state.finalBlob.size);
-      $('#dNewDim').textContent = state.naturalW + ' × ' + state.naturalH + ' px · PNG';
-
-      // Scroll into view
-      setTimeout(() => {
-        $('#resultStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    }
-
-    /* ============================================================
-       PROGRESS
-       ============================================================ */
-    function updateProgress(pct, status) {
-      pct = Math.max(0, Math.min(1, pct));
-      $('#progFill').style.width = Math.round(pct * 100) + '%';
-      $('#progPct').textContent = Math.round(pct * 100) + '%';
-      if (status) $('#progStatus').textContent = status;
-    }
-
-    /* ============================================================
-       COMPARISON SLIDER
-       ============================================================ */
-    function setSlider(percent) {
-      percent = Math.max(0, Math.min(100, percent));
-      const after = $('#afterWrap');
-      const divider = $('#divider');
-      after.style.clipPath = 'inset(0 ' + (100 - percent) + '% 0 0)';
-      divider.style.left = percent + '%';
-    }
-
-    (function initSlider() {
-      const wrap = $('#compare');
-      let dragging = false;
-
-      function posFromEvent(e) {
-        const rect = wrap.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        return ((clientX - rect.left) / rect.width) * 100;
       }
 
-      function start(e) {
-        dragging = true;
-        setSlider(posFromEvent(e));
-        e.preventDefault();
-      }
-      function move(e) {
-        if (!dragging) return;
-        setSlider(posFromEvent(e));
-        e.preventDefault();
-      }
-      function end() { dragging = false; }
-
-      wrap.addEventListener('mousedown', start);
-      wrap.addEventListener('touchstart', start, { passive: false });
-      window.addEventListener('mousemove', move);
-      window.addEventListener('touchmove', move, { passive: false });
-      window.addEventListener('mouseup', end);
-      window.addEventListener('touchend', end);
-    })();
-
-    /* ============================================================
-       BACKGROUND SWATCHES
-       ============================================================ */
-    function updateBgSwatchesUI() {
-      $$('.bg-swatch').forEach(sw => {
-        sw.classList.toggle('active', sw.dataset.bg === state.bgColor);
-      });
-    }
-
-    $$('.bg-swatch').forEach(sw => {
-      sw.addEventListener('click', async () => {
-        state.bgColor = sw.dataset.bg;
-        updateBgSwatchesUI();
-
-        if (state.aiResultBlob) {
-          await applyBackground();
-          $('#compareAfter').src = state.finalUrl;
-          $('#dNewSize').textContent = fmtSize(state.finalBlob.size);
+      /* Compose base + edge cleanup + brush edits -> refine canvas -> blob */
+      function compose() {
+        const w = S.w, h = S.h, N = w * h, cv = $('#refineCanvas');
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        const alpha = postAlpha(S.base.alpha, w, h, +$('#rbShift').value, +$('#rbFeather').value);
+        const id = new ImageData(w, h), o = id.data, rgb = S.base.rgba, src = S.src;
+        for (let i = 0, p = 0; i < N; i++, p += 4) {
+          const e = S.edit[i];
+          if (e === 1) { o[p + 3] = 0; }
+          else if (e === 2) { o[p] = src[p]; o[p + 1] = src[p + 1]; o[p + 2] = src[p + 2]; o[p + 3] = 255; }
+          else { o[p] = rgb[p]; o[p + 1] = rgb[p + 1]; o[p + 2] = rgb[p + 2]; o[p + 3] = alpha[i]; }
         }
-      });
-    });
-
-    /* ============================================================
-       TRY AGAIN / RESET
-       ============================================================ */
-    $('#tryAgainBtn').addEventListener('click', () => {
-      $('#resultStage').hidden = true;
-      $('#editStage').hidden = false;
-    });
-
-    $('#resetBtn').addEventListener('click', () => {
-      state.file = null;
-      state.img = null;
-      state.originalUrl = '';
-      state.aiResultBlob = null;
-      state.finalBlob = null;
-      state.bgColor = 'transparent';
-      updateBgSwatchesUI();
-
-      $('#editStage').hidden = true;
-      $('#resultStage').hidden = true;
-      $('#uploadStage').hidden = false;
-    });
-
-    /* ============================================================
-       DOWNLOAD MENU
-       ============================================================ */
-    $('#downloadToggle').addEventListener('click', e => {
-      e.stopPropagation();
-      $('#dlMenu').classList.toggle('show');
-    });
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.dl-wrap')) $('#dlMenu').classList.remove('show');
-    });
-
-    $$('#dlMenu button').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        $('#dlMenu').classList.remove('show');
-        await downloadFormat(btn.dataset.dl);
-      });
-    });
-
-    async function downloadFormat(fmt) {
-      if (!state.finalBlob) return;
-
-      const baseName = 'no-bg-' + state.file.name.replace(/\.[^.]+$/, '');
-      const img = await new Promise(r => {
-        const i = new Image();
-        i.onload = () => r(i);
-        i.src = state.finalUrl;
-      });
-
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-
-      if (fmt === 'png') {
-        ctx.drawImage(img, 0, 0);
-        canvas.toBlob(b => triggerDownload(b, baseName + '.png'), 'image/png');
+        S.out = id; cv.getContext('2d').putImageData(id, 0, 0);
       }
-      else if (fmt === 'png-white' || fmt === 'jpeg') {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0);
-        const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
-        const ext = fmt === 'jpeg' ? 'jpg' : 'png';
-        canvas.toBlob(b => triggerDownload(b, baseName + '.' + ext), mime, 0.95);
+
+      async function renderFinal() {
+        const w = S.w, h = S.h, c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        if (S.bgColor !== 'transparent') { ctx.fillStyle = S.bgColor; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage($('#refineCanvas'), 0, 0);
+        S.finalBlob = await toBlob(c, 'image/png');
+        if (S.finalUrl) URL.revokeObjectURL(S.finalUrl);
+        S.finalUrl = URL.createObjectURL(S.finalBlob);
+        $('#compareAfter').src = S.finalUrl;
+        $('#dNewSize').textContent = fmtSize(S.finalBlob.size);
+        let vis = 0; const o = S.out.data; for (let i = 3; i < o.length; i += 4) if (o[i] > 30) vis++;
+        S.subjectPct = vis / (S.w * S.h) * 100; $('#dArea').textContent = S.subjectPct.toFixed(1) + '%';
       }
-      else if (fmt === 'webp') {
-        ctx.drawImage(img, 0, 0);
-        canvas.toBlob(b => triggerDownload(b, baseName + '.webp'), 'image/webp', 0.95);
+      async function rebuild() { compose(); await renderFinal(); }
+
+      function showResult() {
+        $('#compareBefore').src = S.originalUrl; $('#compareAfter').src = S.finalUrl;
+        setSlider(50);
+        $('#dOrigSize').textContent = fmtSize(S.file.size); $('#dOrigDim').textContent = S.nw + ' × ' + S.nh + ' px';
+        $('#dTime').textContent = S.timeMs < 1000 ? Math.round(S.timeMs) + ' ms' : (S.timeMs / 1000).toFixed(2) + ' s';
+        $('#dMode').textContent = S.usedMode;
+        $('#dNewSize').textContent = fmtSize(S.finalBlob.size);
+        $('#dNewDim').textContent = S.w + ' × ' + S.h + ' px · PNG';
+        setView('compare');
+        $('#editStage').hidden = true; $('#resultStage').hidden = false;
+        setTimeout(() => $('#resultStage').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }
-    }
 
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      toast('Downloaded 🎉');
-    }
+      /* edge-cleanup sliders (live) */
+      let rbTimer = null;
+      ['rbShift', 'rbFeather'].forEach(id => $('#' + id).addEventListener('input', () => {
+        syncSliderLabels(); if (!S.base) return;
+        clearTimeout(rbTimer); rbTimer = setTimeout(rebuild, 120);
+      }));
 
-    /* ============================================================
-       DROPZONE
-       ============================================================ */
-    const dz = $('#dropzone');
-    const fi = $('#fileInput');
+      /* ============================================================
+         COMPARISON SLIDER
+         ============================================================ */
+      function setSlider(percent) {
+        percent = Math.max(0, Math.min(100, percent));
+        $('#afterWrap').style.clipPath = 'inset(0 ' + (100 - percent) + '% 0 0)';
+        $('#divider').style.left = percent + '%';
+      }
+      (function initSlider() {
+        const wrap = $('#compare'); let dragging = false;
+        const pos = e => { const r = wrap.getBoundingClientRect(), x = e.touches ? e.touches[0].clientX : e.clientX; return (x - r.left) / r.width * 100; };
+        wrap.addEventListener('mousedown', e => { dragging = true; setSlider(pos(e)); e.preventDefault(); });
+        wrap.addEventListener('touchstart', e => { dragging = true; setSlider(pos(e)); e.preventDefault(); }, { passive: false });
+        window.addEventListener('mousemove', e => { if (dragging) { setSlider(pos(e)); e.preventDefault(); } });
+        window.addEventListener('touchmove', e => { if (dragging) { setSlider(pos(e)); e.preventDefault(); } }, { passive: false });
+        window.addEventListener('mouseup', () => dragging = false); window.addEventListener('touchend', () => dragging = false);
+      })();
 
-    dz.addEventListener('click', () => fi.click());
-    dz.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
-    });
-    fi.addEventListener('change', () => { addFile(fi.files); fi.value = ''; });
+      /* ============================================================
+         COMPARE / REFINE TABS + BRUSH
+         ============================================================ */
+      function setView(v) {
+        $('#tabCompare').setAttribute('aria-selected', String(v === 'compare'));
+        $('#tabRefine').setAttribute('aria-selected', String(v === 'refine'));
+        $('#compareView').hidden = v !== 'compare'; $('#refineView').hidden = v !== 'refine';
+      }
+      $('#tabCompare').addEventListener('click', () => setView('compare'));
+      $('#tabRefine').addEventListener('click', () => setView('refine'));
 
-    ['dragenter', 'dragover'].forEach(evt =>
-      dz.addEventListener(evt, e => {
-        e.preventDefault(); e.stopPropagation();
-        dz.classList.add('dragover');
-      })
-    );
-    ['dragleave', 'drop'].forEach(evt =>
-      dz.addEventListener(evt, e => {
+      function setTool(t) {
+        S.tool = t; $('#toolErase').classList.toggle('on', t === 'erase'); $('#toolRestore').classList.toggle('on', t === 'restore');
+      }
+      $('#toolErase').addEventListener('click', () => setTool('erase'));
+      $('#toolRestore').addEventListener('click', () => setTool('restore'));
+      $('#brushSize').addEventListener('input', syncSliderLabels);
+
+      (function initBrush() {
+        const cv = $('#refineCanvas'), ring = $('#brushRing'), wrap = $('#refineWrap');
+        let drawing = false, last = null, dirty = null;
+
+        const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height, sx: r.width / cv.width, rr: r }; };
+        const radius = p => (+$('#brushSize').value / 2) / p.sx;     // brush size is in screen pixels
+
+        function dab(x, y, rad) {
+          const w = cv.width, h = cv.height, val = S.tool === 'erase' ? 1 : 2, o = S.out.data, src = S.src;
+          const x0 = Math.max(0, Math.floor(x - rad)), x1 = Math.min(w - 1, Math.ceil(x + rad));
+          const y0 = Math.max(0, Math.floor(y - rad)), y1 = Math.min(h - 1, Math.ceil(y + rad)), r2 = rad * rad;
+          for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
+            const dx = xx - x, dy = yy - y; if (dx * dx + dy * dy > r2) continue;
+            const i = yy * w + xx, p = i * 4; S.edit[i] = val;
+            if (val === 1) o[p + 3] = 0; else { o[p] = src[p]; o[p + 1] = src[p + 1]; o[p + 2] = src[p + 2]; o[p + 3] = 255; }
+          }
+          if (!dirty) dirty = { x0, y0, x1, y1 };
+          else { dirty.x0 = Math.min(dirty.x0, x0); dirty.y0 = Math.min(dirty.y0, y0); dirty.x1 = Math.max(dirty.x1, x1); dirty.y1 = Math.max(dirty.y1, y1); }
+        }
+        function stroke(a, b, rad) {
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), step = Math.max(1, rad / 3), n = Math.max(1, Math.ceil(d / step));
+          for (let i = 1; i <= n; i++) dab(a.x + dx * i / n, a.y + dy * i / n, rad);
+          const dr = dirty; cv.getContext('2d').putImageData(S.out, 0, 0, dr.x0, dr.y0, dr.x1 - dr.x0 + 1, dr.y1 - dr.y0 + 1);
+        }
+        function moveRing(e, p) {
+          const wr = wrap.getBoundingClientRect(), size = +$('#brushSize').value;
+          ring.style.display = 'block'; ring.style.width = ring.style.height = size + 'px';
+          ring.style.left = (e.clientX - wr.left) + 'px'; ring.style.top = (e.clientY - wr.top) + 'px';
+        }
+        cv.addEventListener('pointerdown', e => {
+          if (!S.base) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+          const maxUndo = S.w * S.h <= 2e6 ? 10 : 1;
+          S.undo.push(S.edit.slice()); if (S.undo.length > maxUndo) S.undo.shift(); $('#undoBtn').disabled = false;
+          drawing = true; dirty = null; const p = pt(e); last = p; stroke(p, p, radius(p)); moveRing(e, p);
+        });
+        cv.addEventListener('pointermove', e => {
+          const p = pt(e); moveRing(e, p);
+          if (!drawing) return; stroke(last, p, radius(p)); last = p;
+        });
+        const end = async () => { if (!drawing) return; drawing = false; await renderFinal(); };
+        cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+        cv.addEventListener('pointerleave', () => { if (!drawing) ring.style.display = 'none'; });
+
+        $('#undoBtn').addEventListener('click', async () => {
+          if (!S.undo.length) return; S.edit = S.undo.pop(); $('#undoBtn').disabled = !S.undo.length; await rebuild();
+        });
+        $('#clearEditsBtn').addEventListener('click', async () => {
+          S.edit.fill(0); S.undo = []; $('#undoBtn').disabled = true; await rebuild();
+        });
+      })();
+
+      /* ============================================================
+         BACKGROUND SWATCHES
+         ============================================================ */
+      function updateBgSwatchesUI() { $$('.bg-swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.bg === S.bgColor)); }
+      async function chooseBg(c) { S.bgColor = c; updateBgSwatchesUI(); if (S.base) await renderFinal(); }
+      $$('.bg-swatch').forEach(sw => sw.addEventListener('click', () => chooseBg(sw.dataset.bg)));
+      $('#bgCustom').addEventListener('input', () => chooseBg($('#bgCustom').value));
+
+      /* ============================================================
+         TRY AGAIN / RESET
+         ============================================================ */
+      $('#tryAgainBtn').addEventListener('click', () => { $('#resultStage').hidden = true; $('#editStage').hidden = false; updatePreview(); });
+      $('#resetBtn').addEventListener('click', () => {
+        S.file = null; S.base = null; S.edit = null; S.src = null; S.bgColor = 'transparent'; updateBgSwatchesUI();
+        $('#editStage').hidden = true; $('#resultStage').hidden = true; $('#uploadStage').hidden = false;
+      });
+
+      /* ============================================================
+         DOWNLOAD
+         ============================================================ */
+      $('#downloadToggle').addEventListener('click', e => { e.stopPropagation(); $('#dlMenu').classList.toggle('show'); });
+      document.addEventListener('click', e => { if (!e.target.closest('.dl-wrap')) $('#dlMenu').classList.remove('show'); });
+      $$('#dlMenu button').forEach(b => b.addEventListener('click', async () => { $('#dlMenu').classList.remove('show'); await downloadFormat(b.dataset.dl); }));
+
+      async function downloadFormat(fmt) {
+        if (!S.base) return;
+        const w = S.w, h = S.h, c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d'), base = 'no-bg-' + S.file.name.replace(/\.[^.]+$/, '');
+        const fill = col => { ctx.fillStyle = col; ctx.fillRect(0, 0, w, h); };
+        let mime = 'image/png', ext = 'png', q;
+        if (fmt === 'png-bg') { if (S.bgColor !== 'transparent') fill(S.bgColor); }
+        else if (fmt === 'jpeg') { fill(S.bgColor !== 'transparent' ? S.bgColor : '#ffffff'); mime = 'image/jpeg'; ext = 'jpg'; q = 0.95; }
+        else if (fmt === 'webp') { mime = 'image/webp'; ext = 'webp'; q = 0.95; }
+        ctx.drawImage($('#refineCanvas'), 0, 0);
+        const blob = await toBlob(c, mime, q);
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = base + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000); toast('Downloaded 🎉');
+      }
+
+      /* ===== Tool Bridge ===== */
+      if (window.ToolBridge) {
+        window.ToolBridge.injectSendToButton($('#resultActions'), function () {
+          if (!S.finalBlob) return null;
+          return { blob: S.finalBlob, fileName: 'no-background-' + S.file.name.replace(/\.[^.]+$/, '') + '.png', mimeType: 'image/png' };
+        });
+      }
+      (async function receiveIncomingFiles() {
+        try {
+          const files = await (window.ToolBridge && window.ToolBridge.consumeIncomingFiles ? window.ToolBridge.consumeIncomingFiles() : null);
+          if (!files || !files.length) return;
+          await addFile(files); toast('📥 Received from another tool');
+        } catch (err) { console.error('[bridge] receive failed:', err); }
+      })();
+
+      /* ============================================================
+         DROPZONE
+         ============================================================ */
+      const dz = $('#dropzone'), fi = $('#fileInput');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+      fi.addEventListener('change', () => { addFile(fi.files); fi.value = ''; });
+      ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => {
         e.preventDefault(); e.stopPropagation();
         if (evt === 'dragleave' && dz.contains(e.relatedTarget)) return;
         dz.classList.remove('dragover');
         if (evt === 'drop' && e.dataTransfer.files.length) addFile(e.dataTransfer.files);
-      })
-    );
+      }));
+      window.addEventListener('dragover', e => { if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault(); });
+      window.addEventListener('drop', e => { if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault(); });
 
-    window.addEventListener('dragover', e => {
-      if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault();
-    });
-    window.addEventListener('drop', e => {
-      if (!e.target.closest || !e.target.closest('#dropzone')) e.preventDefault();
-    });
-
-    $('#removeBtn').addEventListener('click', doRemove);
+      $('#removeBtn').addEventListener('click', doRemove);
+      syncSliderLabels();
+    })();
 
     (function initProfessionalCursor() {
       // Disable the custom cursor on touch devices; keep normal touch interaction.
       if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
-  // Create canvas for cursor trail
-  const canvas = document.createElement('canvas');
-  canvas.id = 'cursor-trail-canvas';
-  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:99999;';
-  document.body.appendChild(canvas);
+      // Create canvas for cursor trail
+      const canvas = document.createElement('canvas');
+      canvas.id = 'cursor-trail-canvas';
+      canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:99999;';
+      document.body.appendChild(canvas);
 
-  const ctx = canvas.getContext('2d');
-  let width, height;
+      const ctx = canvas.getContext('2d');
+      let width, height;
 
-  function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
 
-  let mouse = { x: -100, y: -100 };
-  let trail = [];
-  const maxTrail = 15; // Length of the trail
+      let mouse = { x: -100, y: -100 };
+      let trail = [];
+      const maxTrail = 15; // Length of the trail
 
-  document.addEventListener('mousemove', e => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
+      document.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
 
-  // Hide the default system cursor globally
-  const style = document.createElement('style');
-  style.textContent = `* { cursor: none !important; }`;
-  document.head.appendChild(style);
+      // Hide the default system cursor globally
+      const style = document.createElement('style');
+      style.textContent = `* { cursor: none !important; }`;
+      document.head.appendChild(style);
 
-  function animate() {
-    ctx.clearRect(0, 0, width, height);
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
 
-    // Add current position to trail
-    trail.push({ x: mouse.x, y: mouse.y });
-    if (trail.length > maxTrail) {
-      trail.shift();
-    }
+        // Add current position to trail
+        trail.push({ x: mouse.x, y: mouse.y });
+        if (trail.length > maxTrail) {
+          trail.shift();
+        }
 
-    // Draw the trail
-    for (let i = 0; i < trail.length; i++) {
-      const p = trail[i];
-      const ratio = i / trail.length; // 0 at oldest, 1 at newest
-      const radius = 8 * ratio; // Tapering effect
-      
-      if (radius <= 0) continue;
+        // Draw the trail
+        for (let i = 0; i < trail.length; i++) {
+          const p = trail[i];
+          const ratio = i / trail.length; // 0 at oldest, 1 at newest
+          const radius = 8 * ratio; // Tapering effect
 
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-      
-      // Soft purple glow for the trail
-      ctx.fillStyle = `rgba(139, 92, 246, ${ratio * 0.5})`;
-      ctx.fill();
-    }
+          if (radius <= 0) continue;
 
-    // Draw the main glowing dot
-    ctx.beginPath();
-    ctx.arc(mouse.x, mouse.y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
 
-    // Outer glow for main dot
-    ctx.beginPath();
-    ctx.arc(mouse.x, mouse.y, 12, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(139, 92, 246, 0.4)';
-    ctx.fill();
+          // Soft purple glow for the trail
+          ctx.fillStyle = `rgba(139, 92, 246, ${ratio * 0.5})`;
+          ctx.fill();
+        }
 
-    requestAnimationFrame(animate);
-  }
-  animate();
-})();
+        // Draw the main glowing dot
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Outer glow for main dot
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.4)';
+        ctx.fill();
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
   </script>
 
   </body>
