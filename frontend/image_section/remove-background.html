@@ -18,39 +18,246 @@
   <script src="../js/app-shell.js" defer></script>
   <style>
     /* ===== Remove Background — modes, sliders, refine brush ===== */
-    body[data-page="remove-background"] [hidden] { display: none !important; }
-    body[data-page="remove-background"] .rb-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 14px; }
-    body[data-page="remove-background"] .rb-mode { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--dash-panel-2); color: var(--ink); font: inherit; cursor: pointer; transition: all .2s ease; }
-    body[data-page="remove-background"] .rb-mode strong { display: block; font-size: .86rem; font-weight: 800; }
-    body[data-page="remove-background"] .rb-mode small { display: block; margin-top: 3px; font-size: .7rem; font-weight: 600; color: var(--muted); line-height: 1.35; }
-    body[data-page="remove-background"] .rb-mode:hover { border-color: var(--p-400); background: var(--accent-soft); }
-    body[data-page="remove-background"] .rb-mode[aria-pressed="true"] { border-color: var(--p-600); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
-    body[data-page="remove-background"] .rb-note { margin: 0 0 14px; padding: 11px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-text); font-size: .8rem; font-weight: 700; line-height: 1.5; }
-    body[data-page="remove-background"] .rb-panel { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--dash-panel); display: grid; gap: 12px; }
-    body[data-page="remove-background"] .rb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    body[data-page="remove-background"] .rb-row > label { font-size: .78rem; font-weight: 800; color: var(--muted); }
-    body[data-page="remove-background"] .rb-color { width: 44px; height: 38px; padding: 3px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--dash-panel); cursor: pointer; }
-    body[data-page="remove-background"] .rb-btn { padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--accent-line); background: var(--dash-panel-2); color: var(--accent-text); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; transition: all .15s ease; }
-    body[data-page="remove-background"] .rb-btn:hover { background: var(--accent-soft); }
-    body[data-page="remove-background"] .rb-btn.on { background: var(--brand-grad-strong); color: #fff; border-color: transparent; }
-    body[data-page="remove-background"] .rb-btn:disabled { opacity: .45; cursor: not-allowed; }
-    body[data-page="remove-background"] .rb-check { display: flex; align-items: flex-start; gap: 8px; font-size: .8rem; font-weight: 700; color: var(--ink); cursor: pointer; line-height: 1.4; }
-    body[data-page="remove-background"] .rb-check input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--p-600); flex: none; }
-    body[data-page="remove-background"] .rb-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
-    body[data-page="remove-background"] .rb-sliders .pe-slider { margin: 0; }
-    body[data-page="remove-background"] .stage.picking { cursor: crosshair; outline: 2px dashed var(--p-600); outline-offset: 2px; }
-    body[data-page="remove-background"] .stage.picking img { cursor: crosshair; }
-    body[data-page="remove-background"] .rb-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 14px; border-radius: 12px; background: var(--dash-panel-2); border: 1px solid var(--line); }
-    body[data-page="remove-background"] .rb-tab { padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
-    body[data-page="remove-background"] .rb-tab[aria-selected="true"] { background: var(--brand-grad-strong); color: #fff; }
-    body[data-page="remove-background"] .compare .after-wrap { background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px; }
-    body[data-page="remove-background"] .rb-refine { position: relative; display: inline-block; max-width: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px; touch-action: none; user-select: none; }
-    body[data-page="remove-background"] .rb-refine canvas { display: block; max-width: 100%; height: auto; touch-action: none; }
-    body[data-page="remove-background"] .rb-ring { position: absolute; pointer-events: none; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .55); transform: translate(-50%, -50%); display: none; z-index: 5; }
-    body[data-page="remove-background"] .rb-custom { width: 34px; height: 34px; padding: 2px; border-radius: 10px; border: 2px dashed var(--line); background: var(--dash-panel); cursor: pointer; }
+    body[data-page="remove-background"] [hidden] {
+      display: none !important;
+    }
+
+    body[data-page="remove-background"] .rb-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+
+    body[data-page="remove-background"] .rb-mode {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--dash-panel-2);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    body[data-page="remove-background"] .rb-mode strong {
+      display: block;
+      font-size: .86rem;
+      font-weight: 800;
+    }
+
+    body[data-page="remove-background"] .rb-mode small {
+      display: block;
+      margin-top: 3px;
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    body[data-page="remove-background"] .rb-mode:hover {
+      border-color: var(--p-400);
+      background: var(--accent-soft);
+    }
+
+    body[data-page="remove-background"] .rb-mode[aria-pressed="true"] {
+      border-color: var(--p-600);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, .18);
+    }
+
+    body[data-page="remove-background"] .rb-note {
+      margin: 0 0 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      color: var(--accent-text);
+      font-size: .8rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    body[data-page="remove-background"] .rb-panel {
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--dash-panel);
+      display: grid;
+      gap: 12px;
+    }
+
+    body[data-page="remove-background"] .rb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    body[data-page="remove-background"] .rb-row>label {
+      font-size: .78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    body[data-page="remove-background"] .rb-color {
+      width: 44px;
+      height: 38px;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--dash-panel);
+      cursor: pointer;
+    }
+
+    body[data-page="remove-background"] .rb-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-line);
+      background: var(--dash-panel-2);
+      color: var(--accent-text);
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    body[data-page="remove-background"] .rb-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    body[data-page="remove-background"] .rb-btn.on {
+      background: var(--brand-grad-strong);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    body[data-page="remove-background"] .rb-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    body[data-page="remove-background"] .rb-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    body[data-page="remove-background"] .rb-check input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--p-600);
+      flex: none;
+    }
+
+    body[data-page="remove-background"] .rb-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+    }
+
+    body[data-page="remove-background"] .rb-sliders .pe-slider {
+      margin: 0;
+    }
+
+    body[data-page="remove-background"] .stage.picking {
+      cursor: crosshair;
+      outline: 2px dashed var(--p-600);
+      outline-offset: 2px;
+    }
+
+    body[data-page="remove-background"] .stage.picking img {
+      cursor: crosshair;
+    }
+
+    body[data-page="remove-background"] .rb-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      margin: 0 auto 14px;
+      border-radius: 12px;
+      background: var(--dash-panel-2);
+      border: 1px solid var(--line);
+    }
+
+    body[data-page="remove-background"] .rb-tab {
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body[data-page="remove-background"] .rb-tab[aria-selected="true"] {
+      background: var(--brand-grad-strong);
+      color: #fff;
+    }
+
+    body[data-page="remove-background"] .compare .after-wrap {
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px;
+    }
+
+    body[data-page="remove-background"] .rb-refine {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 20px 20px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    body[data-page="remove-background"] .rb-refine canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    body[data-page="remove-background"] .rb-ring {
+      position: absolute;
+      pointer-events: none;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .55);
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 5;
+    }
+
+    body[data-page="remove-background"] .rb-custom {
+      width: 34px;
+      height: 34px;
+      padding: 2px;
+      border-radius: 10px;
+      border: 2px dashed var(--line);
+      background: var(--dash-panel);
+      cursor: pointer;
+    }
+
     @media (max-width: 640px) {
-      body[data-page="remove-background"] .rb-modes { grid-template-columns: 1fr; }
-      body[data-page="remove-background"] .rb-sliders { grid-template-columns: 1fr; }
+      body[data-page="remove-background"] .rb-modes {
+        grid-template-columns: 1fr;
+      }
+
+      body[data-page="remove-background"] .rb-sliders {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -120,212 +327,233 @@
         <div class="page-heading">
           <span class="workspace-kicker">IMAGE TOOL</span>
           <h1>Remove <span class="grad">background</span></h1>
-          <p>Smart mode picks the right method: AI for photos, pixel-perfect colour keying for logos &amp; graphics — then touch up with a brush.</p>
+          <p>Smart mode picks the right method: AI for photos, pixel-perfect colour keying for logos &amp; graphics —
+            then touch up with a brush.</p>
         </div>
 
-<section class="card">
+        <section class="card">
 
-      <!-- ============================================================
+          <!-- ============================================================
          STAGE 1 — UPLOAD
          ============================================================ -->
-      <div id="uploadStage">
-        <div class="field">
-          <label>Your image</label>
-          <div class="dropzone" id="dropzone" tabindex="0" role="button">
-            <div class="dz-icon">✂️</div>
-            <div class="dz-title">Drag &amp; drop an image here</div>
-            <div class="dz-sub">or <span class="link">browse files</span> · photos, logos, products, signatures</div>
+          <div id="uploadStage">
+            <div class="field">
+              <label>Your image</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <div class="dz-icon">✂️</div>
+                <div class="dz-title">Drag &amp; drop an image here</div>
+                <div class="dz-sub">or <span class="link">browse files</span> · photos, logos, products, signatures
+                </div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" hidden />
+            </div>
           </div>
-          <input type="file" id="fileInput" accept="image/*" hidden />
-        </div>
-      </div>
 
-      <!-- ============================================================
+          <!-- ============================================================
          STAGE 2 — CHOOSE METHOD + PREVIEW
          ============================================================ -->
-      <div id="editStage" hidden>
+          <div id="editStage" hidden>
 
-        <div class="file-chip">
-          <img class="thumb" id="thumbImg" alt="" />
-          <div class="info">
-            <div class="nm" id="fileNm">—</div>
-            <div class="sz" id="fileSz">—</div>
+            <div class="file-chip">
+              <img class="thumb" id="thumbImg" alt="" />
+              <div class="info">
+                <div class="nm" id="fileNm">—</div>
+                <div class="sz" id="fileSz">—</div>
+              </div>
+              <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
+            </div>
+
+            <div class="rb-modes" id="rbModes" role="group" aria-label="Removal method">
+              <button type="button" class="rb-mode" data-mode="auto" aria-pressed="true"><strong>✨
+                  Auto</strong><small>Looks at the image and picks the best method.</small></button>
+              <button type="button" class="rb-mode" data-mode="solid" aria-pressed="false"><strong>🔷 Logo /
+                  graphic</strong><small>Plain background colour. Keeps every fine detail, instant.</small></button>
+              <button type="button" class="rb-mode" data-mode="ai" aria-pressed="false"><strong>🧑 AI —
+                  photo</strong><small>People, pets, products on busy backgrounds.</small></button>
+            </div>
+            <div class="rb-note" id="rbNote">Analysing your image…</div>
+
+            <!-- Solid-colour options -->
+            <div class="rb-panel" id="solidPanel" hidden>
+              <div class="rb-row">
+                <label for="rbBg">Background colour</label>
+                <input type="color" id="rbBg" class="rb-color" value="#ffffff" />
+                <button type="button" class="rb-btn" id="pickBtn">💧 Pick from image</button>
+                <button type="button" class="rb-btn" id="redetectBtn">↺ Auto-detect</button>
+              </div>
+              <div class="rb-sliders">
+                <div class="pe-slider"><label for="rbTol">Tolerance <span class="val" id="rbTolVal">35</span></label>
+                  <input type="range" id="rbTol" min="3" max="100" step="1" value="35" />
+                </div>
+                <div class="pe-slider"><label for="rbSoft">Edge softness <span class="val"
+                      id="rbSoftVal">50</span></label>
+                  <input type="range" id="rbSoft" min="0" max="100" step="1" value="50" />
+                </div>
+              </div>
+              <label class="rb-check"><input type="checkbox" id="rbContig" checked />
+                <span>Only remove background connected to the edges<br /><small
+                    style="font-weight:600;color:var(--muted)">Keeps white / same-coloured parts <em>inside</em> your
+                    logo. Untick to remove that colour everywhere (e.g. holes inside letters).</small></span></label>
+            </div>
+
+            <!-- Image stage -->
+            <div style="text-align:center;">
+              <div class="stage" id="stage">
+                <img id="stageImg" alt="" />
+              </div>
+            </div>
+
+            <div class="act-row">
+              <button class="btn btn-primary" id="removeBtn">✂️ Remove Background</button>
+            </div>
+
+            <!-- Progress -->
+            <div class="prog-wrap" id="progWrap" hidden>
+              <div class="prog-head">
+                <div class="prog-status" id="progStatus">Preparing…</div>
+                <div class="prog-pct" id="progPct">0%</div>
+              </div>
+              <div class="prog-bar">
+                <div class="prog-fill" id="progFill"></div>
+              </div>
+            </div>
           </div>
-          <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
-        </div>
 
-        <div class="rb-modes" id="rbModes" role="group" aria-label="Removal method">
-          <button type="button" class="rb-mode" data-mode="auto" aria-pressed="true"><strong>✨ Auto</strong><small>Looks at the image and picks the best method.</small></button>
-          <button type="button" class="rb-mode" data-mode="solid" aria-pressed="false"><strong>🔷 Logo / graphic</strong><small>Plain background colour. Keeps every fine detail, instant.</small></button>
-          <button type="button" class="rb-mode" data-mode="ai" aria-pressed="false"><strong>🧑 AI — photo</strong><small>People, pets, products on busy backgrounds.</small></button>
-        </div>
-        <div class="rb-note" id="rbNote">Analysing your image…</div>
-
-        <!-- Solid-colour options -->
-        <div class="rb-panel" id="solidPanel" hidden>
-          <div class="rb-row">
-            <label for="rbBg">Background colour</label>
-            <input type="color" id="rbBg" class="rb-color" value="#ffffff" />
-            <button type="button" class="rb-btn" id="pickBtn">💧 Pick from image</button>
-            <button type="button" class="rb-btn" id="redetectBtn">↺ Auto-detect</button>
-          </div>
-          <div class="rb-sliders">
-            <div class="pe-slider"><label for="rbTol">Tolerance <span class="val" id="rbTolVal">35</span></label>
-              <input type="range" id="rbTol" min="3" max="100" step="1" value="35" /></div>
-            <div class="pe-slider"><label for="rbSoft">Edge softness <span class="val" id="rbSoftVal">50</span></label>
-              <input type="range" id="rbSoft" min="0" max="100" step="1" value="50" /></div>
-          </div>
-          <label class="rb-check"><input type="checkbox" id="rbContig" checked />
-            <span>Only remove background connected to the edges<br /><small style="font-weight:600;color:var(--muted)">Keeps white / same-coloured parts <em>inside</em> your logo. Untick to remove that colour everywhere (e.g. holes inside letters).</small></span></label>
-        </div>
-
-        <!-- Image stage -->
-        <div style="text-align:center;">
-          <div class="stage" id="stage">
-            <img id="stageImg" alt="" />
-          </div>
-        </div>
-
-        <div class="act-row">
-          <button class="btn btn-primary" id="removeBtn">✂️ Remove Background</button>
-        </div>
-
-        <!-- Progress -->
-        <div class="prog-wrap" id="progWrap" hidden>
-          <div class="prog-head">
-            <div class="prog-status" id="progStatus">Preparing…</div>
-            <div class="prog-pct" id="progPct">0%</div>
-          </div>
-          <div class="prog-bar">
-            <div class="prog-fill" id="progFill"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ============================================================
+          <!-- ============================================================
          STAGE 3 — RESULT + REFINE
          ============================================================ -->
-      <div id="resultStage" hidden>
+          <div id="resultStage" hidden>
 
-        <div style="text-align:center">
-          <div class="rb-tabs" role="tablist">
-            <button type="button" class="rb-tab" id="tabCompare" role="tab" aria-selected="true">⇄ Compare</button>
-            <button type="button" class="rb-tab" id="tabRefine" role="tab" aria-selected="false">🖌️ Refine with brush</button>
-          </div>
-        </div>
-
-        <!-- Comparison slider -->
-        <div id="compareView">
-          <div class="compare" id="compare">
-            <img id="compareBefore" alt="Before" />
-            <div class="after-wrap" id="afterWrap">
-              <img id="compareAfter" alt="After" />
+            <div style="text-align:center">
+              <div class="rb-tabs" role="tablist">
+                <button type="button" class="rb-tab" id="tabCompare" role="tab" aria-selected="true">⇄ Compare</button>
+                <button type="button" class="rb-tab" id="tabRefine" role="tab" aria-selected="false">🖌️ Refine with
+                  brush</button>
+              </div>
             </div>
-            <div class="divider" id="divider">
-              <div class="knob">⇄</div>
+
+            <!-- Comparison slider -->
+            <div id="compareView">
+              <div class="compare" id="compare">
+                <img id="compareBefore" alt="Before" />
+                <div class="after-wrap" id="afterWrap">
+                  <img id="compareAfter" alt="After" />
+                </div>
+                <div class="divider" id="divider">
+                  <div class="knob">⇄</div>
+                </div>
+                <div class="lbl left">Original</div>
+                <div class="lbl right">Removed</div>
+              </div>
             </div>
-            <div class="lbl left">Original</div>
-            <div class="lbl right">Removed</div>
-          </div>
-        </div>
 
-        <!-- Brush refine -->
-        <div id="refineView" hidden>
-          <div class="rb-panel" style="margin-top:0">
-            <div class="rb-row">
-              <button type="button" class="rb-btn on" id="toolErase">🧽 Erase leftover</button>
-              <button type="button" class="rb-btn" id="toolRestore">🖍️ Restore removed</button>
-              <button type="button" class="rb-btn" id="undoBtn" disabled>↶ Undo</button>
-              <button type="button" class="rb-btn" id="clearEditsBtn">Reset brush work</button>
+            <!-- Brush refine -->
+            <div id="refineView" hidden>
+              <div class="rb-panel" style="margin-top:0">
+                <div class="rb-row">
+                  <button type="button" class="rb-btn on" id="toolErase">🧽 Erase leftover</button>
+                  <button type="button" class="rb-btn" id="toolRestore">🖍️ Restore removed</button>
+                  <button type="button" class="rb-btn" id="undoBtn" disabled>↶ Undo</button>
+                  <button type="button" class="rb-btn" id="clearEditsBtn">Reset brush work</button>
+                </div>
+                <div class="pe-slider"><label for="brushSize">Brush size <span class="val"
+                      id="brushVal">30</span></label>
+                  <input type="range" id="brushSize" min="4" max="120" step="1" value="30" />
+                </div>
+                <div class="rb-note" style="margin:0">Drag on the picture. <strong>Erase</strong> removes anything left
+                  behind; <strong>Restore</strong> brings back parts that were cut off by mistake.</div>
+              </div>
+              <div style="text-align:center">
+                <div class="rb-refine" id="refineWrap">
+                  <canvas id="refineCanvas"></canvas>
+                  <div class="rb-ring" id="brushRing"></div>
+                </div>
+              </div>
             </div>
-            <div class="pe-slider"><label for="brushSize">Brush size <span class="val" id="brushVal">30</span></label>
-              <input type="range" id="brushSize" min="4" max="120" step="1" value="30" /></div>
-            <div class="rb-note" style="margin:0">Drag on the picture. <strong>Erase</strong> removes anything left behind; <strong>Restore</strong> brings back parts that were cut off by mistake.</div>
-          </div>
-          <div style="text-align:center">
-            <div class="rb-refine" id="refineWrap">
-              <canvas id="refineCanvas"></canvas>
-              <div class="rb-ring" id="brushRing"></div>
+
+            <!-- Edge cleanup -->
+            <div class="rb-panel" style="margin-top:18px">
+              <div class="rb-sliders">
+                <div class="pe-slider"><label for="rbShift">Edge: shrink ← → grow <span class="val"
+                      id="rbShiftVal">0</span></label>
+                  <input type="range" id="rbShift" min="-6" max="6" step="1" value="0" />
+                </div>
+                <div class="pe-slider"><label for="rbFeather">Edge smoothing <span class="val"
+                      id="rbFeatherVal">0</span></label>
+                  <input type="range" id="rbFeather" min="0" max="4" step="1" value="0" />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Edge cleanup -->
-        <div class="rb-panel" style="margin-top:18px">
-          <div class="rb-sliders">
-            <div class="pe-slider"><label for="rbShift">Edge: shrink ← → grow <span class="val" id="rbShiftVal">0</span></label>
-              <input type="range" id="rbShift" min="-6" max="6" step="1" value="0" /></div>
-            <div class="pe-slider"><label for="rbFeather">Edge smoothing <span class="val" id="rbFeatherVal">0</span></label>
-              <input type="range" id="rbFeather" min="0" max="4" step="1" value="0" /></div>
-          </div>
-        </div>
-
-        <!-- Details -->
-        <div class="details">
-          <div class="detail-card">
-            <div class="d-label">Original size</div>
-            <div class="d-value" id="dOrigSize">—</div>
-            <div class="d-sub" id="dOrigDim">—</div>
-          </div>
-          <div class="detail-card good">
-            <div class="d-label">Result size</div>
-            <div class="d-value" id="dNewSize">—</div>
-            <div class="d-sub" id="dNewDim">—</div>
-          </div>
-          <div class="detail-card">
-            <div class="d-label">Processing time</div>
-            <div class="d-value" id="dTime">—</div>
-            <div class="d-sub" id="dMode">—</div>
-          </div>
-          <div class="detail-card">
-            <div class="d-label">Subject area</div>
-            <div class="d-value" id="dArea">—</div>
-            <div class="d-sub">of the original image</div>
-          </div>
-        </div>
-
-        <!-- Background replacement -->
-        <div class="field" style="margin-top:22px;">
-          <label>Replace background with (optional)</label>
-          <div class="bg-choices" id="bgChoices">
-            <button type="button" class="bg-swatch active" data-bg="transparent" title="Transparent"
-              style="background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 12px 12px;"></button>
-            <button type="button" class="bg-swatch" data-bg="#ffffff" title="White"
-              style="background:#ffffff;"></button>
-            <button type="button" class="bg-swatch" data-bg="#000000" title="Black"
-              style="background:#000000;"></button>
-            <button type="button" class="bg-swatch" data-bg="#8b5cf6" title="Purple"
-              style="background:#8b5cf6;"></button>
-            <button type="button" class="bg-swatch" data-bg="#10b981" title="Green"
-              style="background:#10b981;"></button>
-            <button type="button" class="bg-swatch" data-bg="#ef4444" title="Red" style="background:#ef4444;"></button>
-            <button type="button" class="bg-swatch" data-bg="#f59e0b" title="Amber"
-              style="background:#f59e0b;"></button>
-            <button type="button" class="bg-swatch" data-bg="#3b82f6" title="Blue" style="background:#3b82f6;"></button>
-            <input type="color" id="bgCustom" class="rb-custom" value="#fde68a" title="Pick any colour" />
-          </div>
-        </div>
-
-        <!-- Result actions -->
-        <div class="act-row" id="resultActions">
-          <button class="btn btn-ghost" id="tryAgainBtn">↺ Try again</button>
-          <div class="dl-wrap" style="flex:1;min-width:150px;max-width:260px;">
-            <button class="btn btn-primary" id="downloadToggle" style="width:100%">⬇ Download</button>
-            <div class="dl-menu" id="dlMenu">
-              <button data-dl="png">📄 PNG (transparent)</button>
-              <button data-dl="png-bg">📄 PNG (chosen background)</button>
-              <button data-dl="jpeg">📄 JPEG (chosen or white bg)</button>
-              <button data-dl="webp">📄 WEBP (transparent)</button>
+            <!-- Details -->
+            <div class="details">
+              <div class="detail-card">
+                <div class="d-label">Original size</div>
+                <div class="d-value" id="dOrigSize">—</div>
+                <div class="d-sub" id="dOrigDim">—</div>
+              </div>
+              <div class="detail-card good">
+                <div class="d-label">Result size</div>
+                <div class="d-value" id="dNewSize">—</div>
+                <div class="d-sub" id="dNewDim">—</div>
+              </div>
+              <div class="detail-card">
+                <div class="d-label">Processing time</div>
+                <div class="d-value" id="dTime">—</div>
+                <div class="d-sub" id="dMode">—</div>
+              </div>
+              <div class="detail-card">
+                <div class="d-label">Subject area</div>
+                <div class="d-value" id="dArea">—</div>
+                <div class="d-sub">of the original image</div>
+              </div>
             </div>
+
+            <!-- Background replacement -->
+            <div class="field" style="margin-top:22px;">
+              <label>Replace background with (optional)</label>
+              <div class="bg-choices" id="bgChoices">
+                <button type="button" class="bg-swatch active" data-bg="transparent" title="Transparent"
+                  style="background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 12px 12px;"></button>
+                <button type="button" class="bg-swatch" data-bg="#ffffff" title="White"
+                  style="background:#ffffff;"></button>
+                <button type="button" class="bg-swatch" data-bg="#000000" title="Black"
+                  style="background:#000000;"></button>
+                <button type="button" class="bg-swatch" data-bg="#8b5cf6" title="Purple"
+                  style="background:#8b5cf6;"></button>
+                <button type="button" class="bg-swatch" data-bg="#10b981" title="Green"
+                  style="background:#10b981;"></button>
+                <button type="button" class="bg-swatch" data-bg="#ef4444" title="Red"
+                  style="background:#ef4444;"></button>
+                <button type="button" class="bg-swatch" data-bg="#f59e0b" title="Amber"
+                  style="background:#f59e0b;"></button>
+                <button type="button" class="bg-swatch" data-bg="#3b82f6" title="Blue"
+                  style="background:#3b82f6;"></button>
+                <input type="color" id="bgCustom" class="rb-custom" value="#fde68a" title="Pick any colour" />
+              </div>
+            </div>
+
+            <!-- Result actions -->
+            <div class="act-row" id="resultActions">
+              <button class="btn btn-ghost" id="tryAgainBtn">↺ Try again</button>
+              <div class="dl-wrap" style="flex:1;min-width:150px;max-width:260px;">
+                <button class="btn btn-primary" id="downloadToggle" style="width:100%">⬇ Download</button>
+                <div class="dl-menu" id="dlMenu">
+                  <button data-dl="png">📄 PNG (transparent)</button>
+                  <button data-dl="png-bg">📄 PNG (chosen background)</button>
+                  <button data-dl="jpeg">📄 JPEG (chosen or white bg)</button>
+                  <button data-dl="webp">📄 WEBP (transparent)</button>
+                </div>
+              </div>
+            </div>
+
           </div>
-        </div>
 
-      </div>
+        </section>
+      </main>
 
-    </section>
-  </main>
-
-      <footer class="site-footer">Logo mode runs entirely on your device · AI mode powered by @imgly/background-removal · Files never leave your device.</footer>
+      <footer class="site-footer">Logo mode runs entirely on your device · AI mode powered by @imgly/background-removal
+        · Files never leave your device.</footer>
     </div>
   </div>
 
@@ -958,6 +1186,6 @@
     })();
   </script>
 
-  </body>
+</body>
 
 </html>

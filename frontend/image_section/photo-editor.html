@@ -86,405 +86,408 @@
           <p>Adjust · Filters · Pro · Doodles · Grid or Freestyle collage · Backgrounds</p>
         </div>
 
-<section class="card">
+        <section class="card">
 
-      <div id="uploadStage">
-        <div class="field">
-          <label>Your images</label>
-          <div class="dropzone" id="dropzone" tabindex="0" role="button">
-            <div class="dz-icon">🎨</div>
-            <div class="dz-title">Drag &amp; drop images here</div>
-            <div class="dz-sub">or <span class="link">browse files</span> · single or multiple for collage</div>
+          <div id="uploadStage">
+            <div class="field">
+              <label>Your images</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <div class="dz-icon">🎨</div>
+                <div class="dz-title">Drag &amp; drop images here</div>
+                <div class="dz-sub">or <span class="link">browse files</span> · single or multiple for collage</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" multiple hidden />
+            </div>
           </div>
-          <input type="file" id="fileInput" accept="image/*" multiple hidden />
-        </div>
-      </div>
 
-      <div id="editorWrap" hidden>
+          <div id="editorWrap" hidden>
 
-        <div class="file-chip">
-          <img class="thumb" id="thumbImg" alt="" />
-          <div class="info">
-            <div class="nm" id="fileNm">—</div>
-            <div class="sz" id="fileSz">—</div>
-          </div>
-          <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
-        </div>
-
-        <div id="stripWrap" hidden style="margin-top:14px;">
-          <span class="pe-section-label">Images</span>
-          <div class="img-strip" id="imgStrip"></div>
-        </div>
-
-        <div class="mode-bar" style="margin-top:18px;">
-          <button class="active" data-mode="single">🖼️ Single image</button>
-          <button data-mode="collage">🧩 Collage</button>
-        </div>
-
-        <div class="pe-stage">
-          <div class="pe-stage-inner">
-            <canvas id="editCanvas"></canvas>
-          </div>
-        </div>
-
-        <div class="pe-tabs">
-          <button class="pe-tab active" data-tab="adjust"><span class="t-icon">🎚️</span><span
-              class="t-label">Adjust</span></button>
-          <button class="pe-tab" data-tab="filters"><span class="t-icon">🎞️</span><span
-              class="t-label">Filters</span></button>
-          <button class="pe-tab" data-tab="pro"><span class="t-icon">⚡</span><span class="t-label">Pro</span></button>
-          <button class="pe-tab" data-tab="draw"><span class="t-icon">✏️</span><span
-              class="t-label">Draw</span></button>
-          <button class="pe-tab" data-tab="background"><span class="t-icon">🎨</span><span
-              class="t-label">Bg</span></button>
-        </div>
-
-        <!-- ADJUST -->
-        <div class="pe-pane active" data-pane="adjust">
-          <div class="pe-slider-row">
-            <div class="pe-slider"><label>Brightness <span class="val" id="brightnessVal">100%</span></label><input
-                type="range" id="brightness" min="0" max="200" value="100" /></div>
-            <div class="pe-slider"><label>Contrast <span class="val" id="contrastVal">100%</span></label><input
-                type="range" id="contrast" min="0" max="200" value="100" /></div>
-            <div class="pe-slider"><label>Saturation <span class="val" id="saturationVal">100%</span></label><input
-                type="range" id="saturation" min="0" max="200" value="100" /></div>
-            <div class="pe-slider"><label>Hue <span class="val" id="hueVal">0°</span></label><input type="range"
-                id="hue" min="-180" max="180" value="0" /></div>
-            <div class="pe-slider"><label>Grayscale <span class="val" id="grayscaleVal">0%</span></label><input
-                type="range" id="grayscale" min="0" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Sepia <span class="val" id="sepiaVal">0%</span></label><input type="range"
-                id="sepia" min="0" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Invert <span class="val" id="invertVal">0%</span></label><input type="range"
-                id="invert" min="0" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Blur <span class="val" id="blurVal">0px</span></label><input type="range"
-                id="blur" min="0" max="20" value="0" /></div>
-          </div>
-          <span class="pe-section-label">Transform</span>
-          <div class="pe-btns">
-            <button class="pe-btn" id="rotL">↺ Rotate Left</button>
-            <button class="pe-btn" id="rotR">↻ Rotate Right</button>
-            <button class="pe-btn" id="flipH">↔ Flip H</button>
-            <button class="pe-btn" id="flipV">↕ Flip V</button>
-          </div>
-        </div>
-
-        <!-- FILTERS -->
-        <div class="pe-pane" data-pane="filters">
-          <span class="pe-section-label">Presets</span>
-          <div class="pe-preset-grid" id="presetGrid">
-            <button class="pe-preset active" data-preset="none"
-              style="background: linear-gradient(135deg, #f3e8ff, #ddd6fe);">Original</button>
-            <button class="pe-preset" data-preset="bw"
-              style="background: linear-gradient(135deg, #e5e5e5, #737373); color:#1a1a1a;">B &amp; W</button>
-            <button class="pe-preset" data-preset="sepia"
-              style="background: linear-gradient(135deg, #f5e6d3, #b8860b); color:#2b1a05;">Vintage</button>
-            <button class="pe-preset" data-preset="cinematic"
-              style="background: linear-gradient(135deg, #1e3a8a, #0f172a); color:#e0e7ff;">Cinematic</button>
-            <button class="pe-preset" data-preset="cool"
-              style="background: linear-gradient(135deg, #67e8f9, #0ea5e9); color:#0c4a6e;">Cool</button>
-            <button class="pe-preset" data-preset="warm"
-              style="background: linear-gradient(135deg, #fcd34d, #f97316); color:#7c2d12;">Warm</button>
-            <button class="pe-preset" data-preset="dramatic"
-              style="background: linear-gradient(135deg, #6b21a8, #1e1b4b); color:#f5f3ff;">Dramatic</button>
-            <button class="pe-preset" data-preset="fade"
-              style="background: linear-gradient(135deg, #fef3c7, #fbcfe8); color:#581c87;">Fade</button>
-            <button class="pe-preset" data-preset="vivid"
-              style="background: linear-gradient(135deg, #f472b6, #ec4899, #a855f7); color:#fff;">Vivid</button>
-          </div>
-          <span class="pe-section-label">Advanced</span>
-          <div class="pe-slider-row">
-            <div class="pe-slider"><label>Exposure <span class="val" id="exposureVal">0</span></label><input
-                type="range" id="exposure" min="-100" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Temperature <span class="val" id="temperatureVal">0</span></label><input
-                type="range" id="temperature" min="-100" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Vignette <span class="val" id="vignetteVal">0%</span></label><input
-                type="range" id="vignette" min="0" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Grain <span class="val" id="grainVal">0%</span></label><input type="range"
-                id="grain" min="0" max="100" value="0" /></div>
-          </div>
-        </div>
-
-        <!-- PRO -->
-        <div class="pe-pane" data-pane="pro">
-          <span class="pe-section-label">✨ Auto enhance</span>
-          <div class="pe-btns" style="margin-top:0;">
-            <button class="pe-btn accent" id="autoEnhanceBtn">✨ Auto-Enhance now</button>
-          </div>
-          <span class="pe-section-label">Tone curve</span>
-          <div class="pe-slider-row">
-            <div class="pe-slider"><label>Highlights <span class="val" id="highlightsVal">0</span></label><input
-                type="range" id="highlights" min="-100" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Shadows <span class="val" id="shadowsVal">0</span></label><input type="range"
-                id="shadows" min="-100" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Vibrance <span class="val" id="vibranceVal">0</span></label><input
-                type="range" id="vibrance" min="-100" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Fade <span class="val" id="fadeVal">0%</span></label><input type="range"
-                id="fade" min="0" max="100" value="0" /></div>
-          </div>
-          <span class="pe-section-label">Detail</span>
-          <div class="pe-slider-row">
-            <div class="pe-slider"><label>Sharpen <span class="val" id="sharpenVal">0%</span></label><input type="range"
-                id="sharpen" min="0" max="100" value="0" /></div>
-            <div class="pe-slider"><label>Clarity <span class="val" id="clarityVal">0</span></label><input type="range"
-                id="clarity" min="-100" max="100" value="0" /></div>
-          </div>
-        </div>
-
-        <!-- DRAW -->
-        <div class="pe-pane" data-pane="draw">
-          <span class="pe-section-label">Tool</span>
-          <div class="tool-chips">
-            <button class="tool-chip active" data-tool="pen">✏️ Pen</button>
-            <button class="tool-chip" data-tool="line">📏 Line</button>
-            <button class="tool-chip" data-tool="arrow">➡️ Arrow</button>
-            <button class="tool-chip" data-tool="rect">⬜ Rectangle</button>
-            <button class="tool-chip" data-tool="circle">⭕ Circle</button>
-            <button class="tool-chip" data-tool="text">🅰 Text</button>
-            <button class="tool-chip" data-tool="eraser">🧽 Eraser</button>
-          </div>
-          <span class="pe-section-label">Color</span>
-          <div class="color-swatches" id="colorSwatches">
-            <button class="color-swatch active" data-color="#ef4444" style="background:#ef4444;"></button>
-            <button class="color-swatch" data-color="#f97316" style="background:#f97316;"></button>
-            <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;"></button>
-            <button class="color-swatch" data-color="#eab308" style="background:#eab308;"></button>
-            <button class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
-            <button class="color-swatch" data-color="#06b6d4" style="background:#06b6d4;"></button>
-            <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
-            <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6;"></button>
-            <button class="color-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
-            <button class="color-swatch" data-color="#000000" style="background:#000;"></button>
-            <button class="color-swatch" data-color="#ffffff" style="background:#fff; border-color:#d1d5db;"></button>
-            <button class="color-swatch custom" title="Custom color"><input type="color" id="customColor"
-                value="#8b5cf6" /></button>
-          </div>
-          <div class="pe-slider-row" style="margin-top:14px;">
-            <div class="pe-slider"><label>Size <span class="val" id="brushSizeVal">6px</span></label><input type="range"
-                id="brushSize" min="1" max="60" value="6" /></div>
-            <div class="pe-slider"><label>Opacity <span class="val" id="brushOpacityVal">100%</span></label><input
-                type="range" id="brushOpacity" min="10" max="100" value="100" /></div>
-          </div>
-          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="pe-toggle" id="fillToggle"><span class="switch"></span><span>Fill shapes</span><input
-                type="checkbox" id="fillShapes" hidden /></label>
-          </div>
-          <span class="pe-section-label">Actions</span>
-          <div class="pe-btns">
-            <button class="pe-btn" id="undoBtn">↶ Undo</button>
-            <button class="pe-btn danger" id="clearDrawBtn">🗑 Clear drawings</button>
-          </div>
-        </div>
-
-        <!-- BACKGROUND -->
-        <div class="pe-pane" data-pane="background">
-
-          <div id="collageControls" hidden>
-            <span class="pe-section-label">🧩 Collage layout</span>
-            <div class="layout-grid" id="layoutGrid">
-              <button class="layout-tile active" data-layout="1x2" title="2 side by side"
-                style="grid-template-columns: 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="2x1" title="2 stacked"
-                style="grid-template-columns: 1fr; grid-template-rows: 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="2x2" title="2x2 grid"
-                style="grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="3x3" title="3x3 grid"
-                style="grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="hero-left" title="1 big + 2 small"
-                style="grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr;">
-                <div class="cell" style="grid-row: span 2;"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="hero-right" title="2 small + 1 big"
-                style="grid-template-columns: 1fr 2fr; grid-template-rows: 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell" style="grid-row: span 2;"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="1x3" title="3 side by side"
-                style="grid-template-columns: 1fr 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <button class="layout-tile" data-layout="3x1" title="3 stacked"
-                style="grid-template-columns: 1fr; grid-template-rows: 1fr 1fr 1fr;">
-                <div class="cell"></div>
-                <div class="cell"></div>
-                <div class="cell"></div>
-              </button>
-              <!-- FREESTYLE -->
-              <button class="layout-tile free" data-layout="freestyle" title="Freestyle — drag, resize &amp; rotate"
-                style="position: relative;">
-                <div class="cell"
-                  style="position: absolute; width: 55%; height: 45%; top: 8%; left: 10%; transform: rotate(-8deg);">
-                </div>
-                <div class="cell"
-                  style="position: absolute; width: 45%; height: 40%; top: 40%; left: 45%; transform: rotate(12deg); background: linear-gradient(135deg, #ec4899, #8b5cf6);">
-                </div>
-                <div class="cell"
-                  style="position: absolute; width: 40%; height: 32%; top: 55%; left: 12%; transform: rotate(5deg); background: linear-gradient(135deg, #f59e0b, #ef4444);">
-                </div>
-              </button>
+            <div class="file-chip">
+              <img class="thumb" id="thumbImg" alt="" />
+              <div class="info">
+                <div class="nm" id="fileNm">—</div>
+                <div class="sz" id="fileSz">—</div>
+              </div>
+              <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
             </div>
 
-            <!-- Grid mode controls -->
-            <div id="gridControls">
+            <div id="stripWrap" hidden style="margin-top:14px;">
+              <span class="pe-section-label">Images</span>
+              <div class="img-strip" id="imgStrip"></div>
+            </div>
+
+            <div class="mode-bar" style="margin-top:18px;">
+              <button class="active" data-mode="single">🖼️ Single image</button>
+              <button data-mode="collage">🧩 Collage</button>
+            </div>
+
+            <div class="pe-stage">
+              <div class="pe-stage-inner">
+                <canvas id="editCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="pe-tabs">
+              <button class="pe-tab active" data-tab="adjust"><span class="t-icon">🎚️</span><span
+                  class="t-label">Adjust</span></button>
+              <button class="pe-tab" data-tab="filters"><span class="t-icon">🎞️</span><span
+                  class="t-label">Filters</span></button>
+              <button class="pe-tab" data-tab="pro"><span class="t-icon">⚡</span><span
+                  class="t-label">Pro</span></button>
+              <button class="pe-tab" data-tab="draw"><span class="t-icon">✏️</span><span
+                  class="t-label">Draw</span></button>
+              <button class="pe-tab" data-tab="background"><span class="t-icon">🎨</span><span
+                  class="t-label">Bg</span></button>
+            </div>
+
+            <!-- ADJUST -->
+            <div class="pe-pane active" data-pane="adjust">
+              <div class="pe-slider-row">
+                <div class="pe-slider"><label>Brightness <span class="val" id="brightnessVal">100%</span></label><input
+                    type="range" id="brightness" min="0" max="200" value="100" /></div>
+                <div class="pe-slider"><label>Contrast <span class="val" id="contrastVal">100%</span></label><input
+                    type="range" id="contrast" min="0" max="200" value="100" /></div>
+                <div class="pe-slider"><label>Saturation <span class="val" id="saturationVal">100%</span></label><input
+                    type="range" id="saturation" min="0" max="200" value="100" /></div>
+                <div class="pe-slider"><label>Hue <span class="val" id="hueVal">0°</span></label><input type="range"
+                    id="hue" min="-180" max="180" value="0" /></div>
+                <div class="pe-slider"><label>Grayscale <span class="val" id="grayscaleVal">0%</span></label><input
+                    type="range" id="grayscale" min="0" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Sepia <span class="val" id="sepiaVal">0%</span></label><input type="range"
+                    id="sepia" min="0" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Invert <span class="val" id="invertVal">0%</span></label><input
+                    type="range" id="invert" min="0" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Blur <span class="val" id="blurVal">0px</span></label><input type="range"
+                    id="blur" min="0" max="20" value="0" /></div>
+              </div>
+              <span class="pe-section-label">Transform</span>
+              <div class="pe-btns">
+                <button class="pe-btn" id="rotL">↺ Rotate Left</button>
+                <button class="pe-btn" id="rotR">↻ Rotate Right</button>
+                <button class="pe-btn" id="flipH">↔ Flip H</button>
+                <button class="pe-btn" id="flipV">↕ Flip V</button>
+              </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="pe-pane" data-pane="filters">
+              <span class="pe-section-label">Presets</span>
+              <div class="pe-preset-grid" id="presetGrid">
+                <button class="pe-preset active" data-preset="none"
+                  style="background: linear-gradient(135deg, #f3e8ff, #ddd6fe);">Original</button>
+                <button class="pe-preset" data-preset="bw"
+                  style="background: linear-gradient(135deg, #e5e5e5, #737373); color:#1a1a1a;">B &amp; W</button>
+                <button class="pe-preset" data-preset="sepia"
+                  style="background: linear-gradient(135deg, #f5e6d3, #b8860b); color:#2b1a05;">Vintage</button>
+                <button class="pe-preset" data-preset="cinematic"
+                  style="background: linear-gradient(135deg, #1e3a8a, #0f172a); color:#e0e7ff;">Cinematic</button>
+                <button class="pe-preset" data-preset="cool"
+                  style="background: linear-gradient(135deg, #67e8f9, #0ea5e9); color:#0c4a6e;">Cool</button>
+                <button class="pe-preset" data-preset="warm"
+                  style="background: linear-gradient(135deg, #fcd34d, #f97316); color:#7c2d12;">Warm</button>
+                <button class="pe-preset" data-preset="dramatic"
+                  style="background: linear-gradient(135deg, #6b21a8, #1e1b4b); color:#f5f3ff;">Dramatic</button>
+                <button class="pe-preset" data-preset="fade"
+                  style="background: linear-gradient(135deg, #fef3c7, #fbcfe8); color:#581c87;">Fade</button>
+                <button class="pe-preset" data-preset="vivid"
+                  style="background: linear-gradient(135deg, #f472b6, #ec4899, #a855f7); color:#fff;">Vivid</button>
+              </div>
+              <span class="pe-section-label">Advanced</span>
+              <div class="pe-slider-row">
+                <div class="pe-slider"><label>Exposure <span class="val" id="exposureVal">0</span></label><input
+                    type="range" id="exposure" min="-100" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Temperature <span class="val" id="temperatureVal">0</span></label><input
+                    type="range" id="temperature" min="-100" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Vignette <span class="val" id="vignetteVal">0%</span></label><input
+                    type="range" id="vignette" min="0" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Grain <span class="val" id="grainVal">0%</span></label><input type="range"
+                    id="grain" min="0" max="100" value="0" /></div>
+              </div>
+            </div>
+
+            <!-- PRO -->
+            <div class="pe-pane" data-pane="pro">
+              <span class="pe-section-label">✨ Auto enhance</span>
+              <div class="pe-btns" style="margin-top:0;">
+                <button class="pe-btn accent" id="autoEnhanceBtn">✨ Auto-Enhance now</button>
+              </div>
+              <span class="pe-section-label">Tone curve</span>
+              <div class="pe-slider-row">
+                <div class="pe-slider"><label>Highlights <span class="val" id="highlightsVal">0</span></label><input
+                    type="range" id="highlights" min="-100" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Shadows <span class="val" id="shadowsVal">0</span></label><input
+                    type="range" id="shadows" min="-100" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Vibrance <span class="val" id="vibranceVal">0</span></label><input
+                    type="range" id="vibrance" min="-100" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Fade <span class="val" id="fadeVal">0%</span></label><input type="range"
+                    id="fade" min="0" max="100" value="0" /></div>
+              </div>
+              <span class="pe-section-label">Detail</span>
+              <div class="pe-slider-row">
+                <div class="pe-slider"><label>Sharpen <span class="val" id="sharpenVal">0%</span></label><input
+                    type="range" id="sharpen" min="0" max="100" value="0" /></div>
+                <div class="pe-slider"><label>Clarity <span class="val" id="clarityVal">0</span></label><input
+                    type="range" id="clarity" min="-100" max="100" value="0" /></div>
+              </div>
+            </div>
+
+            <!-- DRAW -->
+            <div class="pe-pane" data-pane="draw">
+              <span class="pe-section-label">Tool</span>
+              <div class="tool-chips">
+                <button class="tool-chip active" data-tool="pen">✏️ Pen</button>
+                <button class="tool-chip" data-tool="line">📏 Line</button>
+                <button class="tool-chip" data-tool="arrow">➡️ Arrow</button>
+                <button class="tool-chip" data-tool="rect">⬜ Rectangle</button>
+                <button class="tool-chip" data-tool="circle">⭕ Circle</button>
+                <button class="tool-chip" data-tool="text">🅰 Text</button>
+                <button class="tool-chip" data-tool="eraser">🧽 Eraser</button>
+              </div>
+              <span class="pe-section-label">Color</span>
+              <div class="color-swatches" id="colorSwatches">
+                <button class="color-swatch active" data-color="#ef4444" style="background:#ef4444;"></button>
+                <button class="color-swatch" data-color="#f97316" style="background:#f97316;"></button>
+                <button class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;"></button>
+                <button class="color-swatch" data-color="#eab308" style="background:#eab308;"></button>
+                <button class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
+                <button class="color-swatch" data-color="#06b6d4" style="background:#06b6d4;"></button>
+                <button class="color-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
+                <button class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6;"></button>
+                <button class="color-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+                <button class="color-swatch" data-color="#000000" style="background:#000;"></button>
+                <button class="color-swatch" data-color="#ffffff"
+                  style="background:#fff; border-color:#d1d5db;"></button>
+                <button class="color-swatch custom" title="Custom color"><input type="color" id="customColor"
+                    value="#8b5cf6" /></button>
+              </div>
               <div class="pe-slider-row" style="margin-top:14px;">
-                <div class="pe-slider"><label>Gap <span class="val" id="collageGapVal">8 px</span></label><input
-                    type="range" id="collageGap" min="0" max="60" value="8" /></div>
-                <div class="pe-slider"><label>Tile radius <span class="val" id="tileRadiusVal">0 px</span></label><input
-                    type="range" id="tileRadius" min="0" max="60" value="0" /></div>
+                <div class="pe-slider"><label>Size <span class="val" id="brushSizeVal">6px</span></label><input
+                    type="range" id="brushSize" min="1" max="60" value="6" /></div>
+                <div class="pe-slider"><label>Opacity <span class="val" id="brushOpacityVal">100%</span></label><input
+                    type="range" id="brushOpacity" min="10" max="100" value="100" /></div>
               </div>
               <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-                <label class="pe-toggle" id="coverToggle">
-                  <span class="switch"></span><span>Cover (fill cell)</span>
-                  <input type="checkbox" id="coverMode" checked hidden />
+                <label class="pe-toggle" id="fillToggle"><span class="switch"></span><span>Fill shapes</span><input
+                    type="checkbox" id="fillShapes" hidden /></label>
+              </div>
+              <span class="pe-section-label">Actions</span>
+              <div class="pe-btns">
+                <button class="pe-btn" id="undoBtn">↶ Undo</button>
+                <button class="pe-btn danger" id="clearDrawBtn">🗑 Clear drawings</button>
+              </div>
+            </div>
+
+            <!-- BACKGROUND -->
+            <div class="pe-pane" data-pane="background">
+
+              <div id="collageControls" hidden>
+                <span class="pe-section-label">🧩 Collage layout</span>
+                <div class="layout-grid" id="layoutGrid">
+                  <button class="layout-tile active" data-layout="1x2" title="2 side by side"
+                    style="grid-template-columns: 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="2x1" title="2 stacked"
+                    style="grid-template-columns: 1fr; grid-template-rows: 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="2x2" title="2x2 grid"
+                    style="grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="3x3" title="3x3 grid"
+                    style="grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="hero-left" title="1 big + 2 small"
+                    style="grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr;">
+                    <div class="cell" style="grid-row: span 2;"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="hero-right" title="2 small + 1 big"
+                    style="grid-template-columns: 1fr 2fr; grid-template-rows: 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell" style="grid-row: span 2;"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="1x3" title="3 side by side"
+                    style="grid-template-columns: 1fr 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <button class="layout-tile" data-layout="3x1" title="3 stacked"
+                    style="grid-template-columns: 1fr; grid-template-rows: 1fr 1fr 1fr;">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                  </button>
+                  <!-- FREESTYLE -->
+                  <button class="layout-tile free" data-layout="freestyle" title="Freestyle — drag, resize &amp; rotate"
+                    style="position: relative;">
+                    <div class="cell"
+                      style="position: absolute; width: 55%; height: 45%; top: 8%; left: 10%; transform: rotate(-8deg);">
+                    </div>
+                    <div class="cell"
+                      style="position: absolute; width: 45%; height: 40%; top: 40%; left: 45%; transform: rotate(12deg); background: linear-gradient(135deg, #ec4899, #8b5cf6);">
+                    </div>
+                    <div class="cell"
+                      style="position: absolute; width: 40%; height: 32%; top: 55%; left: 12%; transform: rotate(5deg); background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                    </div>
+                  </button>
+                </div>
+
+                <!-- Grid mode controls -->
+                <div id="gridControls">
+                  <div class="pe-slider-row" style="margin-top:14px;">
+                    <div class="pe-slider"><label>Gap <span class="val" id="collageGapVal">8 px</span></label><input
+                        type="range" id="collageGap" min="0" max="60" value="8" /></div>
+                    <div class="pe-slider"><label>Tile radius <span class="val" id="tileRadiusVal">0
+                          px</span></label><input type="range" id="tileRadius" min="0" max="60" value="0" /></div>
+                  </div>
+                  <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <label class="pe-toggle" id="coverToggle">
+                      <span class="switch"></span><span>Cover (fill cell)</span>
+                      <input type="checkbox" id="coverMode" checked hidden />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Freestyle controls -->
+                <div id="freeControls" hidden>
+                  <div class="pe-slider-row" style="margin-top:14px;">
+                    <div class="pe-slider"><label>Global radius <span class="val" id="freeRadiusVal">12
+                          px</span></label><input type="range" id="freeRadius" min="0" max="80" value="12" /></div>
+                    <div class="pe-slider"><label>Global shadow <span class="val"
+                          id="freeShadowVal">20</span></label><input type="range" id="freeShadow" min="0" max="60"
+                        value="20" /></div>
+                  </div>
+
+                  <span class="pe-section-label">Arrange</span>
+                  <div class="pe-btns">
+                    <button class="pe-btn" id="freeShuffleBtn">🎲 Shuffle</button>
+                    <button class="pe-btn" id="freeCenterBtn">🎯 Stack center</button>
+                    <button class="pe-btn" id="freeResetBtn">↺ Reset positions</button>
+                  </div>
+
+                  <span class="pe-section-label">How it works</span>
+                  <div style="padding:12px 14px; border-radius:12px;
+              background:rgba(139,92,246,.08); border:1.5px solid rgba(139,92,246,.2);
+              font-size:.78rem; line-height:1.5; color: var(--accent-text);">
+                    <strong>👆 Click any image</strong> to select it, then <strong>drag to move</strong>.
+                    Use the <strong>corner handles</strong> to resize and the <strong>top handle</strong> to rotate.
+                    You can also use the sliders below when an image is selected.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Selected item toolbar (freestyle only) -->
+              <div class="item-toolbar" id="itemToolbar" hidden>
+                <span class="it-label">Selected</span>
+                <div class="pe-slider-row" style="grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 10px 14px;">
+                  <div class="pe-slider"><label>Size <span class="val" id="itSizeVal">—</span></label><input
+                      type="range" id="itSize" min="5" max="200" value="40" /></div>
+                  <div class="pe-slider"><label>Rotation <span class="val" id="itRotVal">0°</span></label><input
+                      type="range" id="itRot" min="-180" max="180" value="0" /></div>
+                  <div class="pe-slider"><label>Radius <span class="val" id="itRadiusVal">12 px</span></label><input
+                      type="range" id="itRadius" min="0" max="80" value="12" /></div>
+                  <div class="pe-slider"><label>Opacity <span class="val" id="itOpacityVal">100%</span></label><input
+                      type="range" id="itOpacity" min="10" max="100" value="100" /></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; grid-column: 1 / -1;">
+                  <button class="pe-btn" id="itFront">⬆ Front</button>
+                  <button class="pe-btn" id="itBack">⬇ Back</button>
+                  <button class="pe-btn" id="itDup">⧉ Duplicate</button>
+                  <button class="pe-btn danger" id="itDel">🗑 Remove</button>
+                </div>
+              </div>
+
+              <span class="pe-section-label">Solid colors</span>
+              <div class="bg-grid" id="bgColors">
+                <button class="bg-tile active" data-bg="transparent" title="Transparent"
+                  style="background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 12px 12px;"></button>
+                <button class="bg-tile" data-bg="#ffffff" style="background:#fff;"></button>
+                <button class="bg-tile" data-bg="#000000" style="background:#000;"></button>
+                <button class="bg-tile" data-bg="#8b5cf6" style="background:#8b5cf6;"></button>
+                <button class="bg-tile" data-bg="#ec4899" style="background:#ec4899;"></button>
+                <button class="bg-tile" data-bg="#3b82f6" style="background:#3b82f6;"></button>
+                <button class="bg-tile" data-bg="#10b981" style="background:#10b981;"></button>
+                <button class="bg-tile" data-bg="#f59e0b" style="background:#f59e0b;"></button>
+                <button class="bg-tile" data-bg="#ef4444" style="background:#ef4444;"></button>
+                <button class="bg-tile" data-bg="#1e293b" style="background:#1e293b;"></button>
+                <button class="bg-tile" data-bg="#f5f5f5" style="background:#f5f5f5;"></button>
+                <button class="bg-tile" data-bg="#fef3c7" style="background:#fef3c7;"></button>
+              </div>
+
+              <span class="pe-section-label">Gradients</span>
+              <div class="bg-grid" id="bgGradients">
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #8b5cf6, #ec4899)"
+                  style="background:linear-gradient(135deg, #8b5cf6, #ec4899);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #f97316, #ef4444)"
+                  style="background:linear-gradient(135deg, #f97316, #ef4444);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #06b6d4, #3b82f6)"
+                  style="background:linear-gradient(135deg, #06b6d4, #3b82f6);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #10b981, #84cc16)"
+                  style="background:linear-gradient(135deg, #10b981, #84cc16);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #1e293b, #0f172a)"
+                  style="background:linear-gradient(135deg, #1e293b, #0f172a);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #fbbf24, #f97316)"
+                  style="background:linear-gradient(135deg, #fbbf24, #f97316);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #c026d3, #7c3aed)"
+                  style="background:linear-gradient(135deg, #c026d3, #7c3aed);"></button>
+                <button class="bg-tile" data-bg="linear-gradient(135deg, #fce7f3, #ddd6fe)"
+                  style="background:linear-gradient(135deg, #fce7f3, #ddd6fe);"></button>
+              </div>
+
+              <span class="pe-section-label">Patterns</span>
+              <div class="bg-grid" id="bgPatterns">
+                <button class="bg-tile" data-bg="dots" title="Dots"
+                  style="background:#fff; background-image: radial-gradient(#8b5cf6 1.5px, transparent 1.5px); background-size: 12px 12px;"></button>
+                <button class="bg-tile" data-bg="stripes" title="Stripes"
+                  style="background: repeating-linear-gradient(45deg, #8b5cf6 0 6px, #ddd6fe 6px 12px);"></button>
+                <button class="bg-tile" data-bg="checker" title="Checker"
+                  style="background: repeating-conic-gradient(#8b5cf6 0% 25%, #fff 0% 50%) 50% / 14px 14px;"></button>
+              </div>
+
+              <span class="pe-section-label">Frame &amp; shape</span>
+              <div class="pe-slider-row">
+                <div class="pe-slider"><label>Frame padding <span class="val" id="paddingVal">0 px</span></label><input
+                    type="range" id="padding" min="0" max="200" value="0" /></div>
+                <div class="pe-slider"><label>Corner radius <span class="val" id="radiusVal">0 px</span></label><input
+                    type="range" id="radius" min="0" max="100" value="0" /></div>
+              </div>
+
+              <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+                <label class="pe-toggle" id="shadowToggle">
+                  <span class="switch"></span><span>Drop shadow</span>
+                  <input type="checkbox" id="dropShadow" hidden />
                 </label>
               </div>
             </div>
 
-            <!-- Freestyle controls -->
-            <div id="freeControls" hidden>
-              <div class="pe-slider-row" style="margin-top:14px;">
-                <div class="pe-slider"><label>Global radius <span class="val" id="freeRadiusVal">12
-                      px</span></label><input type="range" id="freeRadius" min="0" max="80" value="12" /></div>
-                <div class="pe-slider"><label>Global shadow <span class="val" id="freeShadowVal">20</span></label><input
-                    type="range" id="freeShadow" min="0" max="60" value="20" /></div>
-              </div>
-
-              <span class="pe-section-label">Arrange</span>
-              <div class="pe-btns">
-                <button class="pe-btn" id="freeShuffleBtn">🎲 Shuffle</button>
-                <button class="pe-btn" id="freeCenterBtn">🎯 Stack center</button>
-                <button class="pe-btn" id="freeResetBtn">↺ Reset positions</button>
-              </div>
-
-              <span class="pe-section-label">How it works</span>
-              <div style="padding:12px 14px; border-radius:12px;
-              background:rgba(139,92,246,.08); border:1.5px solid rgba(139,92,246,.2);
-              font-size:.78rem; line-height:1.5; color: var(--accent-text);">
-                <strong>👆 Click any image</strong> to select it, then <strong>drag to move</strong>.
-                Use the <strong>corner handles</strong> to resize and the <strong>top handle</strong> to rotate.
-                You can also use the sliders below when an image is selected.
-              </div>
+            <div class="pe-actions">
+              <button class="btn btn-ghost" id="previewBtn">👁 Preview</button>
+              <button class="btn btn-ghost" id="resetAllBtn">↺ Reset</button>
+              <button class="btn btn-primary" id="downloadBtn">⬇ Download</button>
             </div>
           </div>
 
-          <!-- Selected item toolbar (freestyle only) -->
-          <div class="item-toolbar" id="itemToolbar" hidden>
-            <span class="it-label">Selected</span>
-            <div class="pe-slider-row" style="grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 10px 14px;">
-              <div class="pe-slider"><label>Size <span class="val" id="itSizeVal">—</span></label><input type="range"
-                  id="itSize" min="5" max="200" value="40" /></div>
-              <div class="pe-slider"><label>Rotation <span class="val" id="itRotVal">0°</span></label><input
-                  type="range" id="itRot" min="-180" max="180" value="0" /></div>
-              <div class="pe-slider"><label>Radius <span class="val" id="itRadiusVal">12 px</span></label><input
-                  type="range" id="itRadius" min="0" max="80" value="12" /></div>
-              <div class="pe-slider"><label>Opacity <span class="val" id="itOpacityVal">100%</span></label><input
-                  type="range" id="itOpacity" min="10" max="100" value="100" /></div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; grid-column: 1 / -1;">
-              <button class="pe-btn" id="itFront">⬆ Front</button>
-              <button class="pe-btn" id="itBack">⬇ Back</button>
-              <button class="pe-btn" id="itDup">⧉ Duplicate</button>
-              <button class="pe-btn danger" id="itDel">🗑 Remove</button>
-            </div>
-          </div>
-
-          <span class="pe-section-label">Solid colors</span>
-          <div class="bg-grid" id="bgColors">
-            <button class="bg-tile active" data-bg="transparent" title="Transparent"
-              style="background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 12px 12px;"></button>
-            <button class="bg-tile" data-bg="#ffffff" style="background:#fff;"></button>
-            <button class="bg-tile" data-bg="#000000" style="background:#000;"></button>
-            <button class="bg-tile" data-bg="#8b5cf6" style="background:#8b5cf6;"></button>
-            <button class="bg-tile" data-bg="#ec4899" style="background:#ec4899;"></button>
-            <button class="bg-tile" data-bg="#3b82f6" style="background:#3b82f6;"></button>
-            <button class="bg-tile" data-bg="#10b981" style="background:#10b981;"></button>
-            <button class="bg-tile" data-bg="#f59e0b" style="background:#f59e0b;"></button>
-            <button class="bg-tile" data-bg="#ef4444" style="background:#ef4444;"></button>
-            <button class="bg-tile" data-bg="#1e293b" style="background:#1e293b;"></button>
-            <button class="bg-tile" data-bg="#f5f5f5" style="background:#f5f5f5;"></button>
-            <button class="bg-tile" data-bg="#fef3c7" style="background:#fef3c7;"></button>
-          </div>
-
-          <span class="pe-section-label">Gradients</span>
-          <div class="bg-grid" id="bgGradients">
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #8b5cf6, #ec4899)"
-              style="background:linear-gradient(135deg, #8b5cf6, #ec4899);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #f97316, #ef4444)"
-              style="background:linear-gradient(135deg, #f97316, #ef4444);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #06b6d4, #3b82f6)"
-              style="background:linear-gradient(135deg, #06b6d4, #3b82f6);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #10b981, #84cc16)"
-              style="background:linear-gradient(135deg, #10b981, #84cc16);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #1e293b, #0f172a)"
-              style="background:linear-gradient(135deg, #1e293b, #0f172a);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #fbbf24, #f97316)"
-              style="background:linear-gradient(135deg, #fbbf24, #f97316);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #c026d3, #7c3aed)"
-              style="background:linear-gradient(135deg, #c026d3, #7c3aed);"></button>
-            <button class="bg-tile" data-bg="linear-gradient(135deg, #fce7f3, #ddd6fe)"
-              style="background:linear-gradient(135deg, #fce7f3, #ddd6fe);"></button>
-          </div>
-
-          <span class="pe-section-label">Patterns</span>
-          <div class="bg-grid" id="bgPatterns">
-            <button class="bg-tile" data-bg="dots" title="Dots"
-              style="background:#fff; background-image: radial-gradient(#8b5cf6 1.5px, transparent 1.5px); background-size: 12px 12px;"></button>
-            <button class="bg-tile" data-bg="stripes" title="Stripes"
-              style="background: repeating-linear-gradient(45deg, #8b5cf6 0 6px, #ddd6fe 6px 12px);"></button>
-            <button class="bg-tile" data-bg="checker" title="Checker"
-              style="background: repeating-conic-gradient(#8b5cf6 0% 25%, #fff 0% 50%) 50% / 14px 14px;"></button>
-          </div>
-
-          <span class="pe-section-label">Frame &amp; shape</span>
-          <div class="pe-slider-row">
-            <div class="pe-slider"><label>Frame padding <span class="val" id="paddingVal">0 px</span></label><input
-                type="range" id="padding" min="0" max="200" value="0" /></div>
-            <div class="pe-slider"><label>Corner radius <span class="val" id="radiusVal">0 px</span></label><input
-                type="range" id="radius" min="0" max="100" value="0" /></div>
-          </div>
-
-          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="pe-toggle" id="shadowToggle">
-              <span class="switch"></span><span>Drop shadow</span>
-              <input type="checkbox" id="dropShadow" hidden />
-            </label>
-          </div>
-        </div>
-
-        <div class="pe-actions">
-          <button class="btn btn-ghost" id="previewBtn">👁 Preview</button>
-          <button class="btn btn-ghost" id="resetAllBtn">↺ Reset</button>
-          <button class="btn btn-primary" id="downloadBtn">⬇ Download</button>
-        </div>
-      </div>
-
-    </section>
-  </main>
+        </section>
+      </main>
 
       <footer class="site-footer">100% client-side photo editing · Files never leave your device.</footer>
     </div>
@@ -2178,6 +2181,6 @@
     })();
   </script>
 
-  </body>
+</body>
 
 </html>

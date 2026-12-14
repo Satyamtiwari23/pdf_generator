@@ -90,204 +90,204 @@
           <p>Auto-detects language · Smart preprocessing · Multi-image · Bounding-box overlay</p>
         </div>
 
-<section class="card">
-      <!-- Dropzone -->
-      <div class="field">
-        <label>Your images</label>
-        <div class="dropzone" id="dropzone" tabindex="0" role="button">
-          <div class="dz-icon">🔍</div>
-          <div class="dz-title">Drag &amp; drop images here</div>
-          <div class="dz-sub">or <span class="link">browse files</span> · multiple allowed · JPG, PNG, WEBP</div>
-        </div>
-        <input type="file" id="fileInput" accept="image/*" multiple hidden />
-      </div>
-
-      <!-- Image strip -->
-      <div class="ocr-imgs" id="ocrImgs"></div>
-
-      <!-- Options -->
-      <div class="ocr-opts" id="optionsBlock" hidden>
-
-        <!-- Language -->
-        <div class="field" style="grid-column: 1 / -1;">
-          <label for="lang">Language</label>
-          <div class="sel-wrap">
-            <select id="lang" class="ocr-select">
-              <option value="auto" selected>✨ Auto-detect (smart)</option>
-              <option value="eng">English</option>
-              <option value="eng+spa+fra+deu+ita+por">Western multi (EN+ES+FR+DE+IT+PT)</option>
-              <option value="spa">Spanish</option>
-              <option value="fra">French</option>
-              <option value="deu">German</option>
-              <option value="ita">Italian</option>
-              <option value="por">Portuguese</option>
-              <option value="nld">Dutch</option>
-              <option value="rus">Russian</option>
-              <option value="ukr">Ukrainian</option>
-              <option value="pol">Polish</option>
-              <option value="tur">Turkish</option>
-              <option value="ara">Arabic</option>
-              <option value="heb">Hebrew</option>
-              <option value="hin">Hindi</option>
-              <option value="ben">Bengali</option>
-              <option value="tam">Tamil</option>
-              <option value="tel">Telugu</option>
-              <option value="tha">Thai</option>
-              <option value="vie">Vietnamese</option>
-              <option value="chi_sim">Chinese (Simplified)</option>
-              <option value="chi_tra">Chinese (Traditional)</option>
-              <option value="jpn">Japanese</option>
-              <option value="kor">Korean</option>
-            </select>
+        <section class="card">
+          <!-- Dropzone -->
+          <div class="field">
+            <label>Your images</label>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button">
+              <div class="dz-icon">🔍</div>
+              <div class="dz-title">Drag &amp; drop images here</div>
+              <div class="dz-sub">or <span class="link">browse files</span> · multiple allowed · JPG, PNG, WEBP</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden />
           </div>
-          <div class="lang-chip" id="langChip" hidden>
-            <span>🎯</span>
-            <span>Detected: <strong id="langDetected">—</strong></span>
+
+          <!-- Image strip -->
+          <div class="ocr-imgs" id="ocrImgs"></div>
+
+          <!-- Options -->
+          <div class="ocr-opts" id="optionsBlock" hidden>
+
+            <!-- Language -->
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="lang">Language</label>
+              <div class="sel-wrap">
+                <select id="lang" class="ocr-select">
+                  <option value="auto" selected>✨ Auto-detect (smart)</option>
+                  <option value="eng">English</option>
+                  <option value="eng+spa+fra+deu+ita+por">Western multi (EN+ES+FR+DE+IT+PT)</option>
+                  <option value="spa">Spanish</option>
+                  <option value="fra">French</option>
+                  <option value="deu">German</option>
+                  <option value="ita">Italian</option>
+                  <option value="por">Portuguese</option>
+                  <option value="nld">Dutch</option>
+                  <option value="rus">Russian</option>
+                  <option value="ukr">Ukrainian</option>
+                  <option value="pol">Polish</option>
+                  <option value="tur">Turkish</option>
+                  <option value="ara">Arabic</option>
+                  <option value="heb">Hebrew</option>
+                  <option value="hin">Hindi</option>
+                  <option value="ben">Bengali</option>
+                  <option value="tam">Tamil</option>
+                  <option value="tel">Telugu</option>
+                  <option value="tha">Thai</option>
+                  <option value="vie">Vietnamese</option>
+                  <option value="chi_sim">Chinese (Simplified)</option>
+                  <option value="chi_tra">Chinese (Traditional)</option>
+                  <option value="jpn">Japanese</option>
+                  <option value="kor">Korean</option>
+                </select>
+              </div>
+              <div class="lang-chip" id="langChip" hidden>
+                <span>🎯</span>
+                <span>Detected: <strong id="langDetected">—</strong></span>
+              </div>
+            </div>
+
+            <!-- Mode -->
+            <div class="field">
+              <label for="mode">Detection mode</label>
+              <div class="sel-wrap">
+                <select id="mode" class="ocr-select">
+                  <option value="auto" selected>Auto (recommended)</option>
+                  <option value="document">Document — dense text</option>
+                  <option value="sparse">Sparse text — labels, captions</option>
+                  <option value="single_line">Single line of text</option>
+                  <option value="single_word">Single word</option>
+                  <option value="single_char">Single character</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- PSM + OEM -->
+            <div class="field">
+              <label for="oem">Engine mode</label>
+              <div class="sel-wrap">
+                <select id="oem" class="ocr-select">
+                  <option value="1" selected>LSTM only (fastest)</option>
+                  <option value="0">Legacy only</option>
+                  <option value="3">Default (best quality)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Preprocessing -->
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Preprocessing — improves accuracy on hard images</label>
+              <div class="toggle-grid">
+                <label class="toggle checked">
+                  <input type="checkbox" id="ppGrayscale" checked />
+                  <span>Grayscale</span>
+                </label>
+                <label class="toggle checked">
+                  <input type="checkbox" id="ppContrast" checked />
+                  <span>Auto-contrast</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="ppBinarize" />
+                  <span>Binarize (B/W)</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="ppDenoise" />
+                  <span>Denoise</span>
+                </label>
+                <label class="toggle checked">
+                  <input type="checkbox" id="ppUpscale" checked />
+                  <span>Smart upscale</span>
+                </label>
+                <label class="toggle">
+                  <input type="checkbox" id="ppRotate" />
+                  <span>Auto-rotate</span>
+                </label>
+              </div>
+            </div>
+
           </div>
-        </div>
 
-        <!-- Mode -->
-        <div class="field">
-          <label for="mode">Detection mode</label>
-          <div class="sel-wrap">
-            <select id="mode" class="ocr-select">
-              <option value="auto" selected>Auto (recommended)</option>
-              <option value="document">Document — dense text</option>
-              <option value="sparse">Sparse text — labels, captions</option>
-              <option value="single_line">Single line of text</option>
-              <option value="single_word">Single word</option>
-              <option value="single_char">Single character</option>
-            </select>
+          <!-- Actions -->
+          <div class="actions" style="margin-top:22px;">
+            <button class="btn btn-primary" id="ocrBtn" disabled>🔍 Extract Text</button>
+            <button class="btn btn-ghost" id="clearBtn" hidden>🗑 Clear all</button>
           </div>
-        </div>
 
-        <!-- PSM + OEM -->
-        <div class="field">
-          <label for="oem">Engine mode</label>
-          <div class="sel-wrap">
-            <select id="oem" class="ocr-select">
-              <option value="1" selected>LSTM only (fastest)</option>
-              <option value="0">Legacy only</option>
-              <option value="3">Default (best quality)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Preprocessing -->
-        <div class="field" style="grid-column: 1 / -1;">
-          <label>Preprocessing — improves accuracy on hard images</label>
-          <div class="toggle-grid">
-            <label class="toggle checked">
-              <input type="checkbox" id="ppGrayscale" checked />
-              <span>Grayscale</span>
-            </label>
-            <label class="toggle checked">
-              <input type="checkbox" id="ppContrast" checked />
-              <span>Auto-contrast</span>
-            </label>
-            <label class="toggle">
-              <input type="checkbox" id="ppBinarize" />
-              <span>Binarize (B/W)</span>
-            </label>
-            <label class="toggle">
-              <input type="checkbox" id="ppDenoise" />
-              <span>Denoise</span>
-            </label>
-            <label class="toggle checked">
-              <input type="checkbox" id="ppUpscale" checked />
-              <span>Smart upscale</span>
-            </label>
-            <label class="toggle">
-              <input type="checkbox" id="ppRotate" />
-              <span>Auto-rotate</span>
-            </label>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Actions -->
-      <div class="actions" style="margin-top:22px;">
-        <button class="btn btn-primary" id="ocrBtn" disabled>🔍 Extract Text</button>
-        <button class="btn btn-ghost" id="clearBtn" hidden>🗑 Clear all</button>
-      </div>
-
-      <!-- Progress -->
-      <div class="prog-wrap" id="progWrap" hidden>
-        <div class="prog-head">
-          <div class="prog-status" id="progStatus">Preparing…</div>
-          <div class="prog-pct" id="progPct">0%</div>
-        </div>
-        <div class="prog-bar">
-          <div class="prog-fill" id="progFill"></div>
-        </div>
-      </div>
-
-      <!-- Results -->
-      <div class="results" id="results" hidden>
-        <label
-          style="display:block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color: var(--accent-text); margin-bottom:10px;">
-          Extracted text
-        </label>
-
-        <!-- Meta row -->
-        <div class="result-meta" id="resultMeta"></div>
-
-        <!-- Tabs -->
-        <div class="tabs" style="display:flex;">
-          <button class="tab active" data-tab="text">📝 Text</button>
-          <button class="tab" data-tab="markdown">📄 Markdown</button>
-          <button class="tab" data-tab="json">📊 JSON</button>
-          <button class="tab" data-tab="overlay">🔎 Overlay</button>
-        </div>
-
-        <!-- Text panel -->
-        <div class="output-panel active" data-panel="text">
-          <textarea id="resultText" spellcheck="false"></textarea>
-        </div>
-
-        <!-- Markdown panel -->
-        <div class="output-panel" data-panel="markdown">
-          <textarea id="resultMd" spellcheck="false"></textarea>
-        </div>
-
-        <!-- JSON panel -->
-        <div class="output-panel" data-panel="json">
-          <textarea id="resultJson" spellcheck="false"></textarea>
-        </div>
-
-        <!-- Overlay panel -->
-        <div class="output-panel" data-panel="overlay">
-          <div id="overlayContainer" style="text-align:center;"></div>
-          <div class="conf-legend" style="justify-content:center;">
-            <span><span class="dot good"></span>High confidence (&gt;85%)</span>
-            <span><span class="dot mid"></span>Medium (60–85%)</span>
-            <span><span class="dot bad"></span>Low (&lt;60%)</span>
-          </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="act-row">
-          <button class="btn btn-ghost" id="copyBtn">📋 Copy text</button>
-
-          <!-- Send extracted output to another PDFnest tool -->
-          <div id="sendToContainer"></div>
-
-          <div class="dl-wrap">
-            <button class="btn btn-primary" id="downloadToggle" style="width:100%">⬇ Download</button>
-            <div class="dl-menu" id="dlMenu">
-              <button data-dl="txt">📄 Text (.txt)</button>
-              <button data-dl="md">📝 Markdown (.md)</button>
-              <button data-dl="json">📊 JSON (.json)</button>
-              <button data-dl="pdf">📕 PDF (.pdf)</button>
-              <button data-dl="docx">📘 Word (.docx)</button>
-              <button data-dl="zip">🗜 All pages (.zip)</button>
+          <!-- Progress -->
+          <div class="prog-wrap" id="progWrap" hidden>
+            <div class="prog-head">
+              <div class="prog-status" id="progStatus">Preparing…</div>
+              <div class="prog-pct" id="progPct">0%</div>
+            </div>
+            <div class="prog-bar">
+              <div class="prog-fill" id="progFill"></div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  </main>
+
+          <!-- Results -->
+          <div class="results" id="results" hidden>
+            <label
+              style="display:block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color: var(--accent-text); margin-bottom:10px;">
+              Extracted text
+            </label>
+
+            <!-- Meta row -->
+            <div class="result-meta" id="resultMeta"></div>
+
+            <!-- Tabs -->
+            <div class="tabs" style="display:flex;">
+              <button class="tab active" data-tab="text">📝 Text</button>
+              <button class="tab" data-tab="markdown">📄 Markdown</button>
+              <button class="tab" data-tab="json">📊 JSON</button>
+              <button class="tab" data-tab="overlay">🔎 Overlay</button>
+            </div>
+
+            <!-- Text panel -->
+            <div class="output-panel active" data-panel="text">
+              <textarea id="resultText" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Markdown panel -->
+            <div class="output-panel" data-panel="markdown">
+              <textarea id="resultMd" spellcheck="false"></textarea>
+            </div>
+
+            <!-- JSON panel -->
+            <div class="output-panel" data-panel="json">
+              <textarea id="resultJson" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Overlay panel -->
+            <div class="output-panel" data-panel="overlay">
+              <div id="overlayContainer" style="text-align:center;"></div>
+              <div class="conf-legend" style="justify-content:center;">
+                <span><span class="dot good"></span>High confidence (&gt;85%)</span>
+                <span><span class="dot mid"></span>Medium (60–85%)</span>
+                <span><span class="dot bad"></span>Low (&lt;60%)</span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="act-row">
+              <button class="btn btn-ghost" id="copyBtn">📋 Copy text</button>
+
+              <!-- Send extracted output to another PDFnest tool -->
+              <div id="sendToContainer"></div>
+
+              <div class="dl-wrap">
+                <button class="btn btn-primary" id="downloadToggle" style="width:100%">⬇ Download</button>
+                <div class="dl-menu" id="dlMenu">
+                  <button data-dl="txt">📄 Text (.txt)</button>
+                  <button data-dl="md">📝 Markdown (.md)</button>
+                  <button data-dl="json">📊 JSON (.json)</button>
+                  <button data-dl="pdf">📕 PDF (.pdf)</button>
+                  <button data-dl="docx">📘 Word (.docx)</button>
+                  <button data-dl="zip">🗜 All pages (.zip)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <footer class="site-footer">Powered by Tesseract.js · Files never leave your device.</footer>
     </div>
@@ -1223,6 +1223,6 @@
     })();
   </script>
 
-  </body>
+</body>
 
 </html>

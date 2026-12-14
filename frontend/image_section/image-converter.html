@@ -88,143 +88,146 @@
           <p>JPG · JPEG · PNG · WEBP · AVIF · HEIC · BMP · GIF · ICO · PDF — all in your browser.</p>
         </div>
 
-<section class="card">
+        <section class="card">
 
-      <div id="uploadStage">
-        <div class="field">
-          <label>Your image</label>
-          <div class="dropzone" id="dropzone" tabindex="0" role="button">
-            <div class="dz-icon">🔄</div>
-            <div class="dz-title">Drag &amp; drop an image here</div>
-            <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP, AVIF, HEIC, BMP, GIF</div>
-          </div>
-          <input type="file" id="fileInput" accept="image/*,.heic,.heif,.avif,image/avif,image/heic,image/heif"
-            hidden />
-        </div>
-      </div>
-
-      <div id="editorWrap" hidden>
-
-        <div class="file-chip">
-          <img class="thumb" id="thumbImg" alt="" />
-          <div class="info">
-            <div class="nm" id="fileNm">—</div>
-            <div class="sz" id="fileSz">—</div>
-          </div>
-          <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
-        </div>
-
-        <!-- Detected source -->
-        <div class="info-panel" id="srcInfo">
-          <div class="info-item">
-            <div class="k">Detected format</div>
-            <div class="v" id="infoSrcFormat">—</div>
-          </div>
-          <div class="info-item">
-            <div class="k">Dimensions</div>
-            <div class="v" id="infoSrcDims">—</div>
-          </div>
-          <div class="info-item">
-            <div class="k">File size</div>
-            <div class="v" id="infoSrcSize">—</div>
-          </div>
-          <div class="info-item">
-            <div class="k">Aspect ratio</div>
-            <div class="v" id="infoSrcRatio">—</div>
-          </div>
-        </div>
-
-        <!-- Output format grid -->
-        <div class="field" style="margin-top:20px;">
-          <label>Convert to</label>
-          <div class="format-grid" id="formatGrid">
-            <button type="button" class="format-tile" data-format="image/jpeg" data-ext="jpg">
-              <span class="f-icon">🖼️</span>
-              <span class="f-name">JPG</span>
-              <span class="f-tag lossy">Lossy</span>
-            </button>
-            <button type="button" class="format-tile" data-format="image/jpeg" data-ext="jpeg">
-              <span class="f-icon">🖼️</span>
-              <span class="f-name">JPEG</span>
-              <span class="f-tag lossy">Lossy</span>
-            </button>
-            <button type="button" class="format-tile active" data-format="image/png" data-ext="png">
-              <span class="f-icon">🎨</span>
-              <span class="f-name">PNG</span>
-              <span class="f-tag lossless">Lossless</span>
-            </button>
-            <button type="button" class="format-tile" data-format="image/webp" data-ext="webp">
-              <span class="f-icon">🌐</span>
-              <span class="f-name">WEBP</span>
-              <span class="f-tag lossy">Modern</span>
-            </button>
-            <button type="button" class="format-tile" data-format="image/avif" data-ext="avif">
-              <span class="f-icon">🚀</span>
-              <span class="f-name">AVIF</span>
-              <span class="f-tag lossy">Next-gen</span>
-            </button>
-            <button type="button" class="format-tile" data-format="image/bmp" data-ext="bmp">
-              <span class="f-icon">📦</span>
-              <span class="f-name">BMP</span>
-              <span class="f-tag lossless">Raw</span>
-            </button>
-            <button type="button" class="format-tile" data-format="image/gif" data-ext="gif">
-              <span class="f-icon">🎞️</span>
-              <span class="f-name">GIF</span>
-              <span class="f-tag">256 colors</span>
-            </button>
-            <button type="button" class="format-tile" data-format="application/pdf" data-ext="pdf">
-              <span class="f-icon">📄</span>
-              <span class="f-name">PDF</span>
-              <span class="f-tag">Document</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Quality slider (only for lossy) -->
-        <div class="pe-slider" id="qualityWrap" style="margin-top:18px;">
-          <label>Quality <span class="val" id="qualityVal">92%</span></label>
-          <input type="range" id="quality" min="10" max="100" value="92" />
-        </div>
-
-        <!-- Background for no-alpha formats -->
-        <div class="field" id="bgWrap" style="margin-top:18px;" hidden>
-          <label>Background (no transparency in this format)</label>
-          <div class="bg-choices" id="bgChoices">
-            <button type="button" class="bg-swatch active" data-bg="#ffffff" title="White"
-              style="background:#ffffff;"></button>
-            <button type="button" class="bg-swatch" data-bg="#000000" title="Black"
-              style="background:#000000;"></button>
-            <button type="button" class="bg-swatch" data-bg="#8b5cf6" title="Purple"
-              style="background:#8b5cf6;"></button>
-            <button type="button" class="bg-swatch" data-bg="#10b981" title="Green"
-              style="background:#10b981;"></button>
-            <button type="button" class="bg-swatch" data-bg="#ef4444" title="Red" style="background:#ef4444;"></button>
-            <button type="button" class="bg-swatch" data-bg="#3b82f6" title="Blue" style="background:#3b82f6;"></button>
-            <button type="button" class="bg-swatch bg-custom" title="Custom color">
-              <input type="color" id="bgCustom" value="#ffffff" />
-            </button>
-          </div>
-        </div>
-
-        <!-- Format help text -->
-        <div class="info-panel" id="formatHelp" style="margin-top:16px;">
-          <div class="info-item" style="grid-column: 1 / -1;">
-            <div class="k" id="helpTitle">PNG — Lossless</div>
-            <div class="v" id="helpText"
-              style="font-size:.82rem; font-weight:600; line-height:1.5; color:var(--muted);">
-              Best for graphics, screenshots, and images with transparency. Larger file size than JPG.
+          <div id="uploadStage">
+            <div class="field">
+              <label>Your image</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <div class="dz-icon">🔄</div>
+                <div class="dz-title">Drag &amp; drop an image here</div>
+                <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP, AVIF, HEIC, BMP, GIF
+                </div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*,.heic,.heif,.avif,image/avif,image/heic,image/heif"
+                hidden />
             </div>
           </div>
-        </div>
 
-        <div class="act-row">
-          <button class="btn btn-ghost" id="previewBtn" hidden>👁 Preview &amp; details</button>
-          <button class="btn btn-primary" id="convertBtn">🔄 Convert &amp; preview</button>
-        </div>
-      </div>
-    </section>
-  </main>
+          <div id="editorWrap" hidden>
+
+            <div class="file-chip">
+              <img class="thumb" id="thumbImg" alt="" />
+              <div class="info">
+                <div class="nm" id="fileNm">—</div>
+                <div class="sz" id="fileSz">—</div>
+              </div>
+              <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
+            </div>
+
+            <!-- Detected source -->
+            <div class="info-panel" id="srcInfo">
+              <div class="info-item">
+                <div class="k">Detected format</div>
+                <div class="v" id="infoSrcFormat">—</div>
+              </div>
+              <div class="info-item">
+                <div class="k">Dimensions</div>
+                <div class="v" id="infoSrcDims">—</div>
+              </div>
+              <div class="info-item">
+                <div class="k">File size</div>
+                <div class="v" id="infoSrcSize">—</div>
+              </div>
+              <div class="info-item">
+                <div class="k">Aspect ratio</div>
+                <div class="v" id="infoSrcRatio">—</div>
+              </div>
+            </div>
+
+            <!-- Output format grid -->
+            <div class="field" style="margin-top:20px;">
+              <label>Convert to</label>
+              <div class="format-grid" id="formatGrid">
+                <button type="button" class="format-tile" data-format="image/jpeg" data-ext="jpg">
+                  <span class="f-icon">🖼️</span>
+                  <span class="f-name">JPG</span>
+                  <span class="f-tag lossy">Lossy</span>
+                </button>
+                <button type="button" class="format-tile" data-format="image/jpeg" data-ext="jpeg">
+                  <span class="f-icon">🖼️</span>
+                  <span class="f-name">JPEG</span>
+                  <span class="f-tag lossy">Lossy</span>
+                </button>
+                <button type="button" class="format-tile active" data-format="image/png" data-ext="png">
+                  <span class="f-icon">🎨</span>
+                  <span class="f-name">PNG</span>
+                  <span class="f-tag lossless">Lossless</span>
+                </button>
+                <button type="button" class="format-tile" data-format="image/webp" data-ext="webp">
+                  <span class="f-icon">🌐</span>
+                  <span class="f-name">WEBP</span>
+                  <span class="f-tag lossy">Modern</span>
+                </button>
+                <button type="button" class="format-tile" data-format="image/avif" data-ext="avif">
+                  <span class="f-icon">🚀</span>
+                  <span class="f-name">AVIF</span>
+                  <span class="f-tag lossy">Next-gen</span>
+                </button>
+                <button type="button" class="format-tile" data-format="image/bmp" data-ext="bmp">
+                  <span class="f-icon">📦</span>
+                  <span class="f-name">BMP</span>
+                  <span class="f-tag lossless">Raw</span>
+                </button>
+                <button type="button" class="format-tile" data-format="image/gif" data-ext="gif">
+                  <span class="f-icon">🎞️</span>
+                  <span class="f-name">GIF</span>
+                  <span class="f-tag">256 colors</span>
+                </button>
+                <button type="button" class="format-tile" data-format="application/pdf" data-ext="pdf">
+                  <span class="f-icon">📄</span>
+                  <span class="f-name">PDF</span>
+                  <span class="f-tag">Document</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quality slider (only for lossy) -->
+            <div class="pe-slider" id="qualityWrap" style="margin-top:18px;">
+              <label>Quality <span class="val" id="qualityVal">92%</span></label>
+              <input type="range" id="quality" min="10" max="100" value="92" />
+            </div>
+
+            <!-- Background for no-alpha formats -->
+            <div class="field" id="bgWrap" style="margin-top:18px;" hidden>
+              <label>Background (no transparency in this format)</label>
+              <div class="bg-choices" id="bgChoices">
+                <button type="button" class="bg-swatch active" data-bg="#ffffff" title="White"
+                  style="background:#ffffff;"></button>
+                <button type="button" class="bg-swatch" data-bg="#000000" title="Black"
+                  style="background:#000000;"></button>
+                <button type="button" class="bg-swatch" data-bg="#8b5cf6" title="Purple"
+                  style="background:#8b5cf6;"></button>
+                <button type="button" class="bg-swatch" data-bg="#10b981" title="Green"
+                  style="background:#10b981;"></button>
+                <button type="button" class="bg-swatch" data-bg="#ef4444" title="Red"
+                  style="background:#ef4444;"></button>
+                <button type="button" class="bg-swatch" data-bg="#3b82f6" title="Blue"
+                  style="background:#3b82f6;"></button>
+                <button type="button" class="bg-swatch bg-custom" title="Custom color">
+                  <input type="color" id="bgCustom" value="#ffffff" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Format help text -->
+            <div class="info-panel" id="formatHelp" style="margin-top:16px;">
+              <div class="info-item" style="grid-column: 1 / -1;">
+                <div class="k" id="helpTitle">PNG — Lossless</div>
+                <div class="v" id="helpText"
+                  style="font-size:.82rem; font-weight:600; line-height:1.5; color:var(--muted);">
+                  Best for graphics, screenshots, and images with transparency. Larger file size than JPG.
+                </div>
+              </div>
+            </div>
+
+            <div class="act-row">
+              <button class="btn btn-ghost" id="previewBtn" hidden>👁 Preview &amp; details</button>
+              <button class="btn btn-primary" id="convertBtn">🔄 Convert &amp; preview</button>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <footer class="site-footer">100% client-side conversion · Files never leave your device.</footer>
     </div>
@@ -875,6 +878,6 @@
     })();
   </script>
 
-  </body>
+</body>
 
 </html>

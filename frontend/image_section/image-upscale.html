@@ -87,126 +87,126 @@
           <p>Real Lanczos resampling + edge-aware sharpening. Preview before you download.</p>
         </div>
 
-<section class="card">
+        <section class="card">
 
-      <div id="uploadStage">
-        <div class="field">
-          <label>Your image</label>
-          <div class="dropzone" id="dropzone" tabindex="0" role="button">
-            <div class="dz-icon">✨</div>
-            <div class="dz-title">Drag &amp; drop an image here</div>
-            <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP</div>
-          </div>
-          <input type="file" id="fileInput" accept="image/*" hidden />
-        </div>
-      </div>
-
-      <div id="editorWrap" hidden>
-
-        <div class="file-chip">
-          <img class="thumb" id="thumbImg" alt="" />
-          <div class="info">
-            <div class="nm" id="fileNm">—</div>
-            <div class="sz" id="fileSz">—</div>
-          </div>
-          <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
-        </div>
-
-        <div class="options" style="margin-top:18px;">
-          <div class="field">
-            <label for="targetMode">Target mode</label>
-            <div class="sel-wrap">
-              <select id="targetMode" class="rz-select">
-                <option value="width" selected>Fixed width (px)</option>
-                <option value="multiplier">Multiplier (× original)</option>
-              </select>
+          <div id="uploadStage">
+            <div class="field">
+              <label>Your image</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button">
+                <div class="dz-icon">✨</div>
+                <div class="dz-title">Drag &amp; drop an image here</div>
+                <div class="dz-sub">or <span class="link">browse files</span> · JPG, PNG, WEBP</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" hidden />
             </div>
           </div>
 
-          <div class="field" id="widthField">
-            <label for="targetWidth">Target width</label>
-            <div class="sel-wrap">
-              <select id="targetWidth" class="rz-select">
-                <option value="1280">HD — 1280 px</option>
-                <option value="1920">Full HD — 1920 px</option>
-                <option value="2560">2K — 2560 px</option>
-                <option value="3840" selected>4K — 3840 px</option>
-                <option value="5760">5K — 5760 px</option>
-                <option value="7680">8K — 7680 px</option>
-              </select>
+          <div id="editorWrap" hidden>
+
+            <div class="file-chip">
+              <img class="thumb" id="thumbImg" alt="" />
+              <div class="info">
+                <div class="nm" id="fileNm">—</div>
+                <div class="sz" id="fileSz">—</div>
+              </div>
+              <button class="rm" id="resetBtn" aria-label="Remove">✕</button>
+            </div>
+
+            <div class="options" style="margin-top:18px;">
+              <div class="field">
+                <label for="targetMode">Target mode</label>
+                <div class="sel-wrap">
+                  <select id="targetMode" class="rz-select">
+                    <option value="width" selected>Fixed width (px)</option>
+                    <option value="multiplier">Multiplier (× original)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" id="widthField">
+                <label for="targetWidth">Target width</label>
+                <div class="sel-wrap">
+                  <select id="targetWidth" class="rz-select">
+                    <option value="1280">HD — 1280 px</option>
+                    <option value="1920">Full HD — 1920 px</option>
+                    <option value="2560">2K — 2560 px</option>
+                    <option value="3840" selected>4K — 3840 px</option>
+                    <option value="5760">5K — 5760 px</option>
+                    <option value="7680">8K — 7680 px</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" id="multField" hidden>
+                <label for="multiplier">Multiplier</label>
+                <div class="sel-wrap">
+                  <select id="multiplier" class="rz-select">
+                    <option value="1.5">1.5×</option>
+                    <option value="2" selected>2× — double</option>
+                    <option value="3">3×</option>
+                    <option value="4">4×</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:18px;">
+              <label>Quality mode</label>
+              <div class="preset-grid" id="presetGrid">
+                <button type="button" class="preset" data-preset="smooth">
+                  <div class="p-name">🌊 Smooth</div>
+                  <div class="p-desc">Softest — best for photos &amp; paintings</div>
+                </button>
+                <button type="button" class="preset active" data-preset="balanced">
+                  <div class="p-name">⚖️ Balanced</div>
+                  <div class="p-desc">Great all-around — recommended</div>
+                </button>
+                <button type="button" class="preset" data-preset="sharp">
+                  <div class="p-name">🔪 Sharp</div>
+                  <div class="p-desc">Crisp edges — best for text &amp; line art</div>
+                </button>
+                <button type="button" class="preset" data-preset="ultra">
+                  <div class="p-name">💎 Ultra</div>
+                  <div class="p-desc">Max detail — slower, best quality</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pe-slider-row" style="margin-top:18px;">
+              <div class="pe-slider">
+                <label>Sharpening <span class="val" id="sharpenVal">80</span></label>
+                <input type="range" id="sharpen" min="0" max="200" value="80" />
+              </div>
+              <div class="pe-slider">
+                <label>Denoise <span class="val" id="denoiseVal">0</span></label>
+                <input type="range" id="denoise" min="0" max="100" value="0" />
+              </div>
+            </div>
+
+            <div class="estimate" id="estimate">
+              <span>📊 Output will be</span>
+              <span class="est-chip" id="estDims">— × — px</span>
+              <span class="est-chip" id="estMult">—</span>
+              <span class="est-chip" id="estPixels">— megapixels</span>
+            </div>
+
+            <div class="act-row">
+              <button class="btn btn-ghost" id="previewBtn" hidden>👁 Preview upscale</button>
+              <button class="btn btn-primary" id="upscaleBtn">✨ Upscale &amp; preview</button>
+            </div>
+
+            <div class="prog-wrap" id="progWrap" hidden>
+              <div class="prog-head">
+                <div class="prog-status" id="progStatus">Preparing…</div>
+                <div class="prog-pct" id="progPct">0%</div>
+              </div>
+              <div class="prog-bar">
+                <div class="prog-fill" id="progFill"></div>
+              </div>
             </div>
           </div>
-
-          <div class="field" id="multField" hidden>
-            <label for="multiplier">Multiplier</label>
-            <div class="sel-wrap">
-              <select id="multiplier" class="rz-select">
-                <option value="1.5">1.5×</option>
-                <option value="2" selected>2× — double</option>
-                <option value="3">3×</option>
-                <option value="4">4×</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="field" style="margin-top:18px;">
-          <label>Quality mode</label>
-          <div class="preset-grid" id="presetGrid">
-            <button type="button" class="preset" data-preset="smooth">
-              <div class="p-name">🌊 Smooth</div>
-              <div class="p-desc">Softest — best for photos &amp; paintings</div>
-            </button>
-            <button type="button" class="preset active" data-preset="balanced">
-              <div class="p-name">⚖️ Balanced</div>
-              <div class="p-desc">Great all-around — recommended</div>
-            </button>
-            <button type="button" class="preset" data-preset="sharp">
-              <div class="p-name">🔪 Sharp</div>
-              <div class="p-desc">Crisp edges — best for text &amp; line art</div>
-            </button>
-            <button type="button" class="preset" data-preset="ultra">
-              <div class="p-name">💎 Ultra</div>
-              <div class="p-desc">Max detail — slower, best quality</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="pe-slider-row" style="margin-top:18px;">
-          <div class="pe-slider">
-            <label>Sharpening <span class="val" id="sharpenVal">80</span></label>
-            <input type="range" id="sharpen" min="0" max="200" value="80" />
-          </div>
-          <div class="pe-slider">
-            <label>Denoise <span class="val" id="denoiseVal">0</span></label>
-            <input type="range" id="denoise" min="0" max="100" value="0" />
-          </div>
-        </div>
-
-        <div class="estimate" id="estimate">
-          <span>📊 Output will be</span>
-          <span class="est-chip" id="estDims">— × — px</span>
-          <span class="est-chip" id="estMult">—</span>
-          <span class="est-chip" id="estPixels">— megapixels</span>
-        </div>
-
-        <div class="act-row">
-          <button class="btn btn-ghost" id="previewBtn" hidden>👁 Preview upscale</button>
-          <button class="btn btn-primary" id="upscaleBtn">✨ Upscale &amp; preview</button>
-        </div>
-
-        <div class="prog-wrap" id="progWrap" hidden>
-          <div class="prog-head">
-            <div class="prog-status" id="progStatus">Preparing…</div>
-            <div class="prog-pct" id="progPct">0%</div>
-          </div>
-          <div class="prog-bar">
-            <div class="prog-fill" id="progFill"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+        </section>
+      </main>
 
       <footer class="site-footer">Powered by Pica (Lanczos) · 100% client-side · Files never leave your device.</footer>
     </div>
@@ -892,6 +892,6 @@
     })();
   </script>
 
-  </body>
+</body>
 
 </html>
